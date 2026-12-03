@@ -277,7 +277,19 @@ function readinessBadges(asset){
 }
 /** One resource in a search, saved or related list: its title, where it is filed, readiness, and Save. */
 function resultRow(asset,raw){const view=raw&&savedView(asset.id,raw)?.view;return `<li class="ref-result"><a href="${esc(resourceHash(asset,raw))}">${mark('region',regionMarkId(asset),'mark-result')||mark('topic',asset.topicId,'mark-result')}<span class="result-copy"><strong>${esc(asset.title)}</strong><span>${mark('topic',asset.topicId,'mark-inline')}${place(asset)}</span>${readinessBadges(asset)}${view?`<small class="saved-view-note">Saved view · ${view.side==='L'?'Left':'Right'} · ${view.cohort==='female'?'Female':'Male'}${view.practice?' · Practice':''}</small>`:''}</span></a>${addButton(asset)}</li>`;}
-function productStrip(){return `<nav class="product-strip" aria-label="Explore DevPT products"><a href="/simlab/" aria-label="Explore simLAB"><img src="${media.simlab}" alt="simLAB" loading="lazy" decoding="async"></a><a href="/emrs/" aria-label="Explore EMRs"><img src="${media.simemr}" alt="simEMR" loading="lazy" decoding="async"></a><a href="/3dpain/" aria-label="Explore 3Dpain.app"><img src="${media.painmap}" alt="3Dpain.app" loading="lazy" decoding="async"></a></nav>`;}
+const LIVE_APP_LINKS = [
+  ['simLAB','https://lab.devpt.app'],
+  ['proBonoEMR','https://emr.devpt.app'],
+  ['simEMR','https://simemr.devpt.app'],
+  ['3Dpain.app','https://www.3dpain.app'],
+  ['simPACS','https://simpacs.devpt.app'],
+  ['simMOVE','https://move.devpt.app'],
+  ['Movement lab','https://lab.devpt.app/?movements'],
+  ['Neuro lab','https://lab.devpt.app/?neuro'],
+  ['Aquatic Therapy','https://lab.devpt.app/?aquatic'],
+  ['Live Vitals','https://lab.devpt.app/?live-vitals'],
+];
+function productStrip(){return `<nav class="product-strip" aria-label="Explore DevPT products"><a href="/simlab/" aria-label="Explore simLAB"><img src="${media.simlab}" alt="simLAB" loading="lazy" decoding="async"></a><a href="/emrs/" aria-label="Explore simEMR and proBonoEMR"><img src="${media.simemr}" alt="simEMR and proBonoEMR" loading="lazy" decoding="async"><span class="product-strip-sub">&amp; proBonoEMR</span></a><a href="/3dpain/" aria-label="Explore 3Dpain.app"><img src="${media.painmap}" alt="3Dpain.app" loading="lazy" decoding="async"></a></nav><nav class="live-apps-strip" aria-label="All live DevPT apps and labs"><span class="live-apps-label">All live apps &amp; labs</span><ul>${LIVE_APP_LINKS.map(([label,href])=>`<li><a href="${href}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul></nav>`;}
 function searchBox(label,value='',scope=''){return `<form class="ref-search" role="search" data-search-form ${scope?`data-scope="${esc(scope)}"`:''}><label class="search-box">${icon('search')}<input type="search" name="q" value="${esc(value)}" placeholder="${esc(label)}" aria-label="${esc(label)}" autocomplete="off"></label><button class="button" type="submit">Search</button></form>`;}
 
 /* Headings within a list appear only where they tell resources apart (two joint modules, the spine's segments). */
