@@ -614,3 +614,221 @@ html.player-fullscreen,html.player-fullscreen body{overflow:hidden}
 .case-brief{display:grid;gap:14px;max-width:76ch;padding:clamp(20px,4vw,36px);background:var(--white);border:1px solid var(--line);border-radius:var(--radius)}
 .case-brief-access{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:4px}
 .case-brief-access p{color:var(--muted);font-size:14px}
+
+/* === Flagship Editorial Clinical Atlas Visual Redesign (Phase 7) === */
+:root{
+  --paper:#f6f7f5;
+  --ink:#0e1712;
+  --muted:#526058;
+  --line:#e2e7e3;
+  --mint:#e8f5ed;
+  --radius:16px;
+  --shadow-sm:0 1px 2px #0a18100a,0 4px 12px #0a181008;
+  --shadow:0 2px 6px #0a18100a,0 14px 36px #0a181014;
+  --shadow-lg:0 8px 20px #0a181010,0 24px 56px #0a18101e;
+}
+body{background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+/* Sticky frosted-glass topbar */
+.topbar{
+  position:sticky;top:0;z-index:40;height:68px;
+  background:rgba(10,18,14,.92);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.nav{gap:6px}
+.nav a{
+  font-size:13.5px;font-weight:600;color:#b8c7be;
+  padding:8px 14px;border-radius:999px;
+  transition:color .15s,background .15s;
+}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav a.active{color:#fff;background:rgba(41,196,110,.16)}
+.nav a.active:after{display:none}
+.nav-lesson{
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;
+  padding:7px 14px;background:rgba(255,255,255,.05);
+  transition:border-color .15s,background .15s;
+}
+.nav-lesson:hover{border-color:rgba(41,196,110,.55);background:rgba(255,255,255,.1)}
+.preview-strip{background:#ebf2ec;border-bottom:1px solid #d7e4da;color:#2b4735}
+
+/* Dramatic Editorial Hero */
+.devpt-hero{
+  background:linear-gradient(155deg,#0a1510 0%,#0f2219 52%,#09120e 100%);
+  box-shadow:0 0 0 100vmax #0a1510;
+  padding:44px 0 42px;margin:-38px 0 32px;gap:48px;
+}
+.devpt-hero:before{
+  width:min(760px,68vw);right:-8%;
+  background:radial-gradient(closest-side,rgba(35,148,84,.28) 0%,rgba(18,72,44,.16) 48%,transparent 100%);
+}
+.devpt-hero h1{font-size:clamp(36px,4.2vw,56px);letter-spacing:-.035em;line-height:1.04}
+.devpt-hero .lead{font-size:16.5px;line-height:1.6;color:#c0d1c6;margin-top:14px}
+
+/* Command-bar Hero Search */
+.devpt-hero .ref-search{
+  margin-top:24px;gap:0;max-width:600px;
+  background:#fff;border-radius:14px;padding:5px 5px 5px 16px;
+  box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.15);
+  transition:box-shadow .2s;
+}
+.devpt-hero .ref-search:focus-within{box-shadow:0 14px 40px rgba(0,0,0,.38),0 0 0 3px rgba(41,196,110,.45)}
+.devpt-hero .search-box{border:0;background:transparent;padding:0;border-radius:0}
+.devpt-hero .search-box input{padding:11px 8px 11px 0;font-size:15.5px;color:var(--ink)}
+.devpt-hero .ref-search .button{
+  border-radius:10px;padding:0 22px;min-height:44px;
+  background:var(--green);border-color:var(--green);font-size:14px;letter-spacing:.01em;
+}
+.devpt-hero .ref-search .button:hover{background:#00632b}
+
+/* Elevated 3D Showcase Tiles with frosted captions */
+.hero-tiles{gap:14px;width:min(100%,510px)}
+.hero-tile{
+  border-radius:16px;border:1px solid rgba(255,255,255,.14);
+  background:#0a120e;box-shadow:0 16px 40px rgba(0,0,0,.36);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .24s;
+}
+.hero-tile:hover{transform:translateY(-4px);border-color:rgba(41,196,110,.65);box-shadow:0 22px 48px rgba(0,0,0,.48)}
+.tile-art img,.tile-art video{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.hero-tile:hover .tile-art img,.hero-tile:hover .tile-art video{transform:scale(1.05)}
+.tile-label{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:2;
+  padding:7px 12px;border:1px solid rgba(255,255,255,.14);border-radius:10px;
+  background:rgba(9,18,13,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:12.5px;font-weight:700;letter-spacing:.01em;
+}
+
+/* Editorial Hero Stats */
+.hero-stats{gap:36px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12)}
+.hero-stats dd{font-size:28px;letter-spacing:-.03em}
+.hero-stats dt{font-size:10.5px;letter-spacing:.1em;color:#93ab9c}
+
+/* Quick Start strip & Segmented Home Switcher */
+.quick-start{
+  margin:0 0 22px;padding:12px 16px;border-radius:14px;
+  border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm);
+}
+.quick-start a{
+  padding:6px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--paper);font-size:13px;font-weight:600;
+  transition:all .16s ease;
+}
+.quick-start a:hover{
+  border-color:#72b08a;background:var(--mint);color:var(--green);transform:translateY(-1px);
+}
+.home-browse-tabs{
+  display:inline-flex;gap:4px;margin:0 0 26px;padding:5px;
+  border:1px solid #d9e2dc;border-radius:13px;background:#e8eee9;
+}
+.home-browse-tabs button{
+  padding:8px 18px;border-radius:9px;font-size:13.5px;font-weight:700;
+  color:#415448;transition:all .18s ease;
+}
+.home-browse-tabs button:hover{color:var(--ink)}
+.home-browse-tabs button[aria-selected="true"]{
+  background:#fff;color:var(--green);
+  box-shadow:0 2px 8px rgba(10,24,16,.1),0 0 0 1px rgba(10,24,16,.04);
+}
+
+/* Full-Bleed Anatomical Atlas Region Cards */
+.ref-grid.regions,.ref-page .ref-grid:not(.topics){
+  grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:18px;
+}
+.ref-card{
+  border-radius:16px;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--shadow-sm);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .24s;
+}
+.ref-card:after{display:none}
+.ref-card:hover{transform:translateY(-4px);border-color:#93c2a5;box-shadow:var(--shadow-lg)}
+.region-card{padding:0 0 16px;gap:12px;overflow:hidden}
+.region-card .ref-card-media{
+  border-radius:0;aspect-ratio:16/11;
+  background:radial-gradient(ellipse at 50% 42%,#1a422b,#0a130e 78%);
+}
+.region-card .ref-card-media img,.region-card .ref-card-media video{
+  transition:transform .45s cubic-bezier(.22,1,.36,1);
+}
+.region-card:hover .ref-card-media img,.region-card:hover .ref-card-media video{transform:scale(1.05)}
+.region-card .ref-card-title,.region-card .ref-card-topics{padding:0 16px}
+.region-card .ref-card-title strong{font-size:17.5px;font-weight:700;letter-spacing:-.02em}
+.ref-count{background:var(--mint);color:#0a5d2e;font-weight:700;padding:3px 9px}
+
+/* Editorial CAPTE Clinical Domain Shelf Cards */
+.shelves{
+  display:grid;gap:14px;background:transparent;border:0;border-radius:0;
+}
+.shelf{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:22px 26px;box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .2s;
+}
+.shelf+.shelf{border-top:1px solid var(--line)}
+.shelf:hover{border-color:#c6d9cc;box-shadow:var(--shadow)}
+.shelf-title:before,.shelf-block:not(.shelf-block-also) h2:before{
+  width:32px;height:32px;border-radius:10px;
+  background:#0e1d15;color:#34d079;font-size:13px;font-weight:800;
+}
+.topic-chip{
+  padding:8px 14px 8px 9px;border-radius:12px;
+  background:var(--paper);border:1px solid var(--line);
+  font-size:13.5px;font-weight:600;
+  transition:all .18s ease;
+}
+.topic-chip:hover{
+  background:#fff;border-color:#72b08a;color:var(--green);
+  transform:translateY(-1px);box-shadow:0 4px 12px rgba(10,24,16,.07);
+}
+
+/* Elevated Page Band, Region Browse Cards & Search Results */
+.page-band{
+  background:linear-gradient(155deg,#0a1510 0%,#0f2219 58%,#09120e 100%);
+  box-shadow:0 0 0 100vmax #0a1510;padding:28px 0 30px;
+}
+.page-band .ref-filter{
+  border-radius:12px;border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.ref-list{gap:12px}
+.ref-list a,.study-group{
+  border-radius:13px;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--shadow-sm);
+  transition:transform .18s ease,border-color .18s,box-shadow .18s,color .15s;
+}
+.ref-list a:hover{
+  transform:translateY(-2px);border-color:#78b58f;box-shadow:var(--shadow);
+}
+.study-group{margin-bottom:0}
+.study-group:hover{border-color:#78b58f;box-shadow:var(--shadow)}
+.study-variants>summary{padding:15px 17px}
+.study-variants>summary strong{font-size:15.5px;letter-spacing:-.015em}
+.ref-results{
+  border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.ref-result{padding:14px 18px;transition:background .15s}
+.ref-result:hover{background:#f9fbf9}
+.library-facets{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:18px 20px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+}
+.library-facets .search-box{border-radius:10px;border-color:#cfd9d2}
+.library-facets .sort{border-radius:10px;border-color:#cfd9d2;padding:8px 10px}
+.product-strip a{
+  border-radius:14px;height:78px;
+  background:linear-gradient(155deg,#0d1913,#14281d);
+  border:1px solid #243e2e;box-shadow:var(--shadow-sm);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.product-strip a:hover{transform:translateY(-3px);border-color:#34c472;box-shadow:var(--shadow)}
+@media(max-width:800px){
+  .topbar{height:64px}
+  .devpt-hero{padding:28px 0 30px;gap:24px}
+  .devpt-hero .ref-search{padding:4px 4px 4px 12px}
+  .shelf{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ref-card:hover,.hero-tile:hover,.ref-list a:hover,.topic-chip:hover,.quick-start a:hover,.product-strip a:hover{transform:none}
+  .region-card:hover .ref-card-media img,.hero-tile:hover .tile-art img{transform:none}
+}
+
