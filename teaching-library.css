@@ -445,7 +445,7 @@ body.workspace-expanded {
 /* The page moves focus to its main region on navigation; that programmatic focus needs no ring. */
 main[tabindex="-1"]:focus{outline:none}
 @media(max-width:800px){.ref-hero{padding-bottom:30px}.ref-list{columns:2 180px}.ref-section .ref-part-title{font-size:20px}}
-@media(max-width:520px){.ref-search .button{padding-left:14px;padding-right:14px}.ref-grid{grid-template-columns:1fr}.ref-list{columns:1}.ref-jump{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:10px 20px}.ref-jump button{flex-shrink:0}}
+@media(max-width:520px){.ref-search .button{padding-left:14px;padding-right:14px}.ref-grid{grid-template-columns:1fr}.ref-list{columns:1}.ref-jump{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:10px 18px}.ref-jump button{flex-shrink:0}}
 /* Region and topic headers: the band's own live tile, beside the title and filter. */
 .page-band.has-tile{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,264px);grid-template-rows:auto auto 1fr;column-gap:clamp(24px,4vw,56px);align-items:start}.page-band.has-tile .ref-filter{align-self:end}.page-band.has-tile>:not(.section-tile){grid-column:1}.section-tile{grid-column:2;grid-row:1/span 3;position:relative;display:block;border-radius:12px;overflow:hidden;border:1px solid #ffffff1c;background:#0b120e;color:#fff;text-decoration:none;transition:transform .2s ease,border-color .2s ease}a.section-tile:hover{transform:translateY(-2px);border-color:#29c46e}.section-tile:focus-visible{outline:3px solid #ffd06a;outline-offset:2px}.section-tile .tile-art{aspect-ratio:16/10}.section-tile .tile-label{font-size:12.5px;padding:7px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.section-tile .tile-label i{flex-shrink:0}
 @media(max-width:800px){.section-tile .tile-art{aspect-ratio:4/3}.page-band.has-tile{grid-template-columns:minmax(0,1fr) 38%;column-gap:16px}.page-band.has-tile .section-tile{grid-row:1/span 2;align-self:start}.page-band.has-tile .ref-filter{grid-column:1/-1}.page-band.has-tile{grid-template-rows:none}.page-band.has-tile .ref-head{display:contents}.page-band.has-tile .ref-head>div:not(.actions){grid-column:1;align-self:center}.page-band.has-tile .ref-head .actions{grid-column:1/-1;margin:14px 0 0}.page-band.has-tile .ref-head-glyph{display:none}}
@@ -555,9 +555,17 @@ html.player-fullscreen,html.player-fullscreen body{overflow:hidden}
 .library-facets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
 .library-facets>.search-box{grid-column:1/-1}
 .facet-control{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:700;color:var(--muted)}
-.library-facets .sort{width:100%;min-width:0;color:var(--ink);font-weight:400}
+.library-facets .sort{width:100%;max-width:none;min-width:0;color:var(--ink);font-weight:400}
 .browse-note,.browse-combine{margin-top:14px;color:var(--muted);font-size:14px}
 .browse-combine a,.scope-browse a{color:var(--green);font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.page-band .browse-combine a{color:#29c46e}
+.ref-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.ref-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.5;letter-spacing:.01em;border:1px solid transparent}
+.ref-badge-reference{background:#e7f4ec;color:#115e32;border-color:#b7dfc6}
+.ref-badge-practice{background:#e6f1fa;color:#154c79;border-color:#bdd8ef}
+.ref-badge-beta{background:#fdf3dc;color:#7a4b00;border-color:#ebd094}
+.ref-badge-auth{background:#f1f3f2;color:#394640;border-color:#d4dcd8}
+.ref-badge-meta{font-size:11px;color:var(--muted);font-weight:500}
 .scope-browse{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;color:var(--muted);font-size:14px}
 .variant-total{color:var(--muted);font-size:12px}
 .study-group{list-style:none;break-inside:avoid;border:1px solid var(--line);border-radius:9px;background:var(--white);margin-bottom:12px;overflow:hidden}
