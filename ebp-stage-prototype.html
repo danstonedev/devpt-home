@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>DevPT Evidence Stage · Interactive Concept Prototype</title>
   <link rel="stylesheet" href="/site-fonts.css" />
   <style>
@@ -532,6 +533,8 @@
       .devpt-shell { grid-template-columns: 1fr; }
       .activity-rail { display: none; }
       .crumb-group { display: none; }
+      .lab-tabs { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+      .lab-tab { flex: 1 0 auto; padding: 5px 6px; font-size: 11px; }
       .overlay-drawer-wrap { width: 296px; transform: translateX(296px); }
       .overlay-drawer { width: 296px; }
     }
@@ -736,24 +739,24 @@
           {
             label: 'Step 4 of 4 · Live Sandbox',
             title: 'Toggle P, I, C, or O to watch your evidence pool grow or shrink.',
-            body: 'Click any gate or drawer toggle to re-run the finite 12,400-study search, and hover any settled orb to inspect a sample study.'
+            body: 'Click any gate or drawer toggle to re-run the 12,400-study search (an illustrative number), and hover or tap any settled orb to inspect a fictional sample record.'
           }
         ],
         bias: [
           {
-            label: 'Step 1 of 4 · Meet One Unit of Recovery',
-            title: 'Emerald water represents real patient improvement on the LEFS.',
-            body: 'The Lower Extremity Functional Scale (LEFS, 0–80 pts) scores higher when patients function better. Start with honest, unbiased recovery—before trial flaws enter.'
+            label: 'Step 1 of 4 · One Patient’s Change',
+            title: 'The emerald water is one patient’s change on the LEFS.',
+            body: 'The Lower Extremity Functional Scale (LEFS, 0–80 pts) scores higher when a patient functions better. The gauge shows the change a patient like yours can expect, before any trial flaws enter.'
           },
           {
-            label: 'Step 2 of 4 · Honest Baseline vs. the +9.0 pt MCID',
-            title: 'True recovery settles at +6.5 pts—below the +9.0 pt MCID.',
-            body: 'The dashed gold line marks the Minimal Clinically Important Difference (+9.0 LEFS pts): the smallest gain patients actually notice in daily life. On its own, +6.5 pts falls short.'
+            label: 'Step 2 of 4 · Expected Change vs. the 9-Point MCID',
+            title: 'Your patient can expect +6.5 pts—less than the 9-point MCID.',
+            body: 'The dashed gold line is the LEFS MCID (9 pts): the smallest change in one patient’s score that patients rate as important. A +6.5 pt change is real but smaller than that. The MCID is a threshold for one patient’s change, not a cut-off for the difference between trial groups.'
           },
           {
-            label: 'Step 3 of 4 · How Weak Trial Design Creates a Mirage',
+            label: 'Step 3 of 4 · Weak Trial Design Inflates the Report',
             title: 'Missing PEDro safeguards pour illustrative crimson bias on top.',
-            body: 'Unblinded assessors, unconcealed allocation, and ignoring dropouts (no Intention-to-Treat) artificially lift the reported score to +11.0 pts—falsely crossing the MCID line.'
+            body: 'An unblinded assessor scores treated patients more generously, unconcealed allocation steers patients who are likely to do well into treatment, and leaving out dropouts (no intention-to-treat) hides patients who did badly. The reported change for a patient rises to +11.0 pts, past the MCID, although what your patient can expect has not changed.'
           },
           {
             label: 'Step 4 of 4 · Live Sandbox',
@@ -794,12 +797,6 @@
         };
       }
 
-      const SAMPLE_AUTHORS = [
-        'Bennell et al. (2022)', 'Skou et al. (2021)', 'Fransen et al. (2020)',
-        'Messier et al. (2023)', 'Kolasinski et al. (2021)', 'Hinman et al. (2024)',
-        'Holden et al. (2022)', 'Roos et al. (2020)', 'Abbott et al. (2021)',
-        'Deyle et al. (2020)', 'Juhl et al. (2019)', 'Bartholdy et al. (2022)'
-      ];
       const SAMPLE_POPS = ['Knee OA (adults)', 'ACL Reconstruction', 'Low Back Pain', 'Rotator Cuff Tendinopathy'];
       const SAMPLE_INTS = ['Supervised Strength', 'Manual Therapy', 'Dry Needling', 'Aquatic Therapy'];
       const SAMPLE_COMPS = ['Usual Care or Sham', 'Waitlist Control', 'No Comparator', 'Home Leaflet'];
@@ -813,11 +810,9 @@
           const pScore = rand(), iScore = rand(), cScore = rand(), oScore = rand();
           list.push({
             id: i,
-            author: SAMPLE_AUTHORS[i % SAMPLE_AUTHORS.length],
-            pop: pScore < 0.25 ? SAMPLE_POPS[0] : SAMPLE_POPS[1 + (i % 3)],
-            interv: iScore < 0.46 ? SAMPLE_INTS[0] : SAMPLE_INTS[1 + (i % 3)],
-            comp: cScore < 0.52 ? SAMPLE_COMPS[0] : SAMPLE_COMPS[1 + (i % 3)],
-            out: oScore < 0.58 ? SAMPLE_OUTS[0] : SAMPLE_OUTS[1 + (i % 3)],
+            // Fictional record label: never a real author, so no real researcher is credited with an invented study.
+            author: `Sample record #${String(i + 1).padStart(3, '0')} (fictional)`,
+            pop: '', interv: '', comp: '', out: '',
             pScore, iScore, cScore, oScore,
             laneJitter: (rand() - 0.5) * 2,
             reservoirX: (rand() - 0.5) * 2,
@@ -894,6 +889,10 @@
           }
           p.failedAt = failedAt;
           p.survives = failedAt === null;
+          p.pop = p.pScore <= th.P ? SAMPLE_POPS[0] : SAMPLE_POPS[1 + (p.id % 3)];
+          p.interv = p.iScore <= th.I ? SAMPLE_INTS[0] : SAMPLE_INTS[1 + (p.id % 3)];
+          p.comp = p.cScore <= th.C ? SAMPLE_COMPS[0] : SAMPLE_COMPS[1 + (p.id % 3)];
+          p.out = p.oScore <= th.O ? SAMPLE_OUTS[0] : SAMPLE_OUTS[1 + (p.id % 3)];
         }
         const scale = 12400 / state.pico.particles.length;
         const counts = {
@@ -925,6 +924,9 @@
         return { trueEffect: b.trueEffect, mcid: b.mcid, activeBlinding, activeConcealment, activeItt, totalBias, reported, mirage: b.trueEffect < b.mcid && reported >= b.mcid };
       }
 
+      const fmtPct = v => v === null ? '—' : `${v}%`;
+      const fmtLR = (v, digits) => v === null ? '—' : v === Infinity ? '∞' : v.toFixed(digits);
+
       function evaluateDx() {
         const { prevalence, sensitivity, specificity, patients } = state.dx;
         const prev = prevalence / 100, sens = sensitivity / 100, spec = specificity / 100;
@@ -941,15 +943,26 @@
           }
         }
         const testedPos = TP + FP, testedNeg = TN + FN;
-        const ppv = testedPos > 0 ? Math.round((TP / testedPos) * 100) : 0;
-        const npv = testedNeg > 0 ? Math.round((TN / testedNeg) * 100) : 0;
-        const lrPos = (1 - spec) > 0.001 ? sens / (1 - spec) : 99;
-        const lrNeg = spec > 0.001 ? (1 - sens) / spec : 0;
+        // PPV and NPV have no value when nobody lands on that side of the test; an LR is infinite when only its
+        // denominator is zero and undefined when both are (null = undefined, Infinity = infinite).
+        const ppv = testedPos > 0 ? Math.round((TP / testedPos) * 100) : null;
+        const npv = testedNeg > 0 ? Math.round((TN / testedNeg) * 100) : null;
+        const ratio = (num, den) => den > 0 ? num / den : num > 0 ? Infinity : null;
+        const lrPos = ratio(sens, 1 - spec);
+        const lrNeg = ratio(1 - sens, spec);
         return { TP, FP, FN, TN, diseased, healthy, testedPos, testedNeg, ppv, npv, lrPos, lrNeg };
       }
 
       const canvas = document.getElementById('stageCanvas');
       const ctx = canvas.getContext('2d');
+      // On a narrow stage, no label may run off the canvas: cap every fillText at the room left for it.
+      const rawFillText = ctx.fillText.bind(ctx);
+      ctx.fillText = (text, x, y, maxWidth) => {
+        const align = ctx.textAlign, edge = 6;
+        const room = align === 'center' ? 2 * Math.min(x - edge, W - edge - x) : align === 'right' || align === 'end' ? x - edge : W - edge - x;
+        const cap = Math.max(24, Math.min(maxWidth ?? Infinity, room));
+        rawFillText(text, x, y, cap);
+      };
       const tooltipEl = document.getElementById('hoverTooltip');
       let W = 1000, H = 640;
       let clickRegions = [];
@@ -983,9 +996,17 @@
         const tw = ctx.measureText(title).width;
         ctx.font = `400 12px ${FONT_SANS}`;
         const sw = subtitle ? ctx.measureText(subtitle).width : 0;
-        const bw = Math.max(tw, sw) + 28;
+        // Keep the card on screen: shorten the subtitle on a narrow stage, then clamp the card inside it.
+        const room = Math.max(120, W - 16);
+        if (subtitle && Math.max(tw, sw) + 28 > room) {
+          while (subtitle.length > 4 && ctx.measureText(subtitle + '…').width + 28 > room) subtitle = subtitle.slice(0, -1);
+          subtitle = subtitle.trimEnd() + '…';
+        }
+        const fullW = Math.max(tw, subtitle ? ctx.measureText(subtitle).width : 0) + 28;
+        const bw = Math.min(fullW, room);
         const bh = subtitle ? 50 : 32;
-        const bx = align === 'center' ? x - bw / 2 : align === 'right' ? x - bw : x;
+        const rawX = align === 'center' ? x - bw / 2 : align === 'right' ? x - bw : x;
+        const bx = Math.max(8, Math.min(rawX, W - bw - 8));
         const by = y - bh / 2;
 
         roundRectPath(bx, by, bw, bh, 10);
@@ -1292,10 +1313,11 @@
           ctx.fillText(g.title, rx + 39, gy - 7);
 
           ctx.fillStyle = active ? P.textMuted : P.textSoft; ctx.font = `400 10.5px ${FONT_SANS}`;
-          ctx.fillText(active ? g.meaning : 'Filter bypassed (all studies pass)', rx + 39, gy + 8);
+          ctx.fillText(active ? g.meaning : 'Filter bypassed (all studies pass)', rx + 39, gy + 8, gw - 51);
 
+          // A narrow gate card puts the count on the title line, so it never sits on top of the subtitle.
           ctx.textAlign = 'right'; ctx.fillStyle = active ? g.color : P.textSoft; ctx.font = `600 10.5px ${FONT_MONO}`;
-          ctx.fillText(active ? `~${g.livePassed.toLocaleString()} pass` : 'OFF', rx + gw - 12, gy);
+          ctx.fillText(active ? `~${g.livePassed.toLocaleString()} pass` : 'OFF', rx + gw - 12, gw < 360 ? gy - 7 : gy);
 
           if (active && effW - (rx + gw) > 150) {
             ctx.textAlign = 'left'; ctx.fillStyle = P.textMuted; ctx.font = `500 10.5px ${FONT_SANS}`;
@@ -1359,7 +1381,7 @@
           ctx.strokeStyle = P.emerald; ctx.lineWidth = 1.25;
           ctx.beginPath(); ctx.moveTo(cx + 18, py); ctx.lineTo(cx + 48, py); ctx.stroke();
 
-          drawCallout(cx + 52, py, 'Real Patient Improvement (LEFS)', 'Lower Extremity Functional Scale (0–80 pts, higher = better)', P.emerald, 'left');
+          drawCallout(cx + 52, py, 'One Patient’s Change (LEFS)', 'Lower Extremity Functional Scale (0–80 pts, higher = better)', P.emerald, 'left');
           return;
         }
 
@@ -1449,7 +1471,7 @@
         }
 
         const hTrue = state.bias.currentTrueLevel;
-        drawLiquidBand(0, hTrue, 'rgba(16, 185, 129, 0.84)', 'rgba(5, 150, 105, 0.94)', 'True LEFS Improvement', metrics.trueEffect, 'true');
+        drawLiquidBand(0, hTrue, 'rgba(16, 185, 129, 0.84)', 'rgba(5, 150, 105, 0.94)', 'Expected Change for One Patient', metrics.trueEffect, 'true');
 
         const trueTopY = yForPts(hTrue);
         for (const d of state.bias.droplets) {
@@ -1505,10 +1527,10 @@
         const reportedDisplay = step === 2 ? metrics.trueEffect : metrics.reported;
         const isMirageNow = step >= 3 && metrics.mirage;
         const verdictText = isMirageNow
-          ? `Reported +${reportedDisplay.toFixed(1)} LEFS pts · FALSE MIRAGE (Bias pushed it past +9.0 MCID)`
+          ? `Reported +${reportedDisplay.toFixed(1)} LEFS pts · Bias pushed it past the 9-pt MCID`
           : reportedDisplay >= metrics.mcid
-            ? `Reported +${reportedDisplay.toFixed(1)} LEFS pts · Clinically Meaningful (≥ +9.0 MCID)`
-            : `Reported +${reportedDisplay.toFixed(1)} LEFS pts · Below +9.0 LEFS MCID`;
+            ? `Reported +${reportedDisplay.toFixed(1)} LEFS pts · At or above the 9-pt MCID`
+            : `Reported +${reportedDisplay.toFixed(1)} LEFS pts · Below the 9-pt MCID`;
         const verdictColor = isMirageNow ? P.rose : reportedDisplay >= metrics.mcid ? P.emerald : P.sky;
 
         ctx.save();
@@ -1603,9 +1625,10 @@
 
         ctx.font = `600 10.5px ${FONT_MONO}`;
         ctx.fillStyle = P.textMuted;
-        ctx.textAlign = 'left'; ctx.fillText('1. CLINIC PATIENTS (200)', padLeft, 26);
-        ctx.textAlign = 'center'; ctx.fillText('2. CLINICAL TEST GATE', gateX, 26);
-        ctx.textAlign = 'right'; ctx.fillText('3. EXACT OUTCOMES & PREDICTIVE VALUES', effW - padRight, 26);
+        const narrow = effW < 700;
+        ctx.textAlign = 'left'; ctx.fillText(narrow ? '1. PATIENTS' : '1. CLINIC PATIENTS (200)', padLeft, 26);
+        ctx.textAlign = 'center'; ctx.fillText(narrow ? '2. TEST' : '2. CLINICAL TEST GATE', gateX, 26);
+        ctx.textAlign = 'right'; ctx.fillText(narrow ? '3. OUTCOMES' : '3. EXACT OUTCOMES & PREDICTIVE VALUES', effW - padRight, 26);
 
         const channels = [
           { key: 'TP', label: 'True Positive', count: metrics.TP, yFrac: 0.13, color: P.emerald, note: 'Condition present · Tested +' },
@@ -1679,8 +1702,8 @@
           ctx.restore();
         }
 
-        drawGroupBracket(chMap.TP.y - 10, chMap.FP.y + 10, `TESTED + (${metrics.testedPos})`, `PPV ${metrics.ppv}%`, `${metrics.TP}/${metrics.testedPos} true`, P.emerald);
-        drawGroupBracket(chMap.FN.y - 10, chMap.TN.y + 10, `TESTED − (${metrics.testedNeg})`, `NPV ${metrics.npv}%`, `${metrics.TN}/${metrics.testedNeg} true`, P.sky);
+        drawGroupBracket(chMap.TP.y - 10, chMap.FP.y + 10, `TESTED + (${metrics.testedPos})`, `PPV ${fmtPct(metrics.ppv)}`, `${metrics.TP}/${metrics.testedPos} true`, P.emerald);
+        drawGroupBracket(chMap.FN.y - 10, chMap.TN.y + 10, `TESTED − (${metrics.testedNeg})`, `NPV ${fmtPct(metrics.npv)}`, `${metrics.TN}/${metrics.testedNeg} true`, P.sky);
 
         roundRectPath(gateX - 9, topY + 14, 18, flowH - 22, 9);
         ctx.fillStyle = P.cardBg; ctx.fill();
@@ -1716,7 +1739,7 @@
           }
         }
 
-        const summaryText = `PPV ${metrics.ppv}%  ·  NPV ${metrics.npv}%  ·  +LR ${metrics.lrPos.toFixed(1)}  ·  −LR ${metrics.lrNeg.toFixed(2)}`;
+        const summaryText = `PPV ${fmtPct(metrics.ppv)}  ·  NPV ${fmtPct(metrics.npv)}  ·  +LR ${fmtLR(metrics.lrPos, 1)}  ·  −LR ${fmtLR(metrics.lrNeg, 2)}`;
         ctx.save();
         ctx.font = `700 11.5px ${FONT_MONO}`;
         const pw = ctx.measureText(summaryText).width + 24;
@@ -1778,8 +1801,10 @@
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left, y = e.clientY - rect.top;
         for (const r of clickRegions) {
-          if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { r.onClick(); break; }
+          if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { r.onClick(); return; }
         }
+        // A tap inspects whatever is under the finger, as hovering does with a mouse.
+        state.mouseX = x; state.mouseY = y;
       });
 
       const topbarLabTitle = document.getElementById('topbarLabTitle');
@@ -1823,7 +1848,8 @@
         const inSandbox = state.step === 4;
         storyBar.classList.toggle('hidden-bar', inSandbox);
         replayIntroBtn.classList.toggle('hidden', !inSandbox);
-        if (inSandbox) { state.drawerOpen = true; renderControls(); }
+        // On a phone the drawer would cover the scene, so it starts closed there; the Controls pull-tab opens it.
+        if (inSandbox) { state.drawerOpen = window.innerWidth > 820; renderControls(); }
         else { state.drawerOpen = false; }
         syncDrawerDOM();
       }
@@ -1876,7 +1902,7 @@
               <div>
                 <div class="mono" style="font-size:10px;text-transform:uppercase;color:var(--drawer-muted);">Surviving Evidence</div>
                 <div class="mono" style="font-size:19px;font-weight:700;color:var(--accent-emerald);margin-top:2px;">~${counts.afterO.toLocaleString()} studies</div>
-                <div style="font-size:11px;color:var(--drawer-muted);">from 12,400 PubMed records</div>
+                <div style="font-size:11px;color:var(--drawer-muted);">from 12,400 records (illustrative)</div>
               </div>
               <button id="rerunPicoBtn" type="button" class="ctrl-chip" style="padding:7px 10px;background:rgba(16,185,129,0.16);color:var(--accent-emerald);border:1px solid rgba(16,185,129,0.4);">
                 ↺ Re-run
@@ -1899,7 +1925,7 @@
           controlsHost.innerHTML = `
             <div>
               <div class="ctrl-eyebrow mono" style="color:var(--accent-sky);">PEDro Trial Rigor Checklist</div>
-              <p class="ctrl-desc">Simulate a rigorous trial to strip away <em>illustrative</em> bias inflation and see the honest LEFS gain.</p>
+              <p class="ctrl-desc">Simulate a rigorous trial to strip away <em>illustrative</em> bias inflation and see the change your patient can expect.</p>
             </div>
             <div class="ctrl-list">
               ${Object.entries(BIAS_WEIGHTS).map(([k, info]) => `
@@ -1915,8 +1941,8 @@
             </div>
             <div>
               <div class="ctrl-row" style="margin-bottom:4px;">
-                <span>True LEFS Improvement</span>
-                <span class="mono" style="font-weight:700;color:var(--accent-emerald);">+${state.bias.trueEffect.toFixed(1)} pts</span>
+                <span>Expected change for one patient</span>
+                <span id="biasTrueLabel" class="mono" style="font-weight:700;color:var(--accent-emerald);">+${state.bias.trueEffect.toFixed(1)} pts</span>
               </div>
               <input id="trueEffectRange" type="range" min="2" max="11" step="0.5" value="${state.bias.trueEffect}" />
               <div class="ctrl-row mono" style="font-size:10px;color:var(--drawer-muted);margin-top:2px;">
@@ -1924,9 +1950,9 @@
               </div>
             </div>
             <div class="ctrl-summary" style="display:flex;flex-direction:column;gap:5px;">
-              <div class="ctrl-row"><span style="color:var(--drawer-muted);">True LEFS Effect</span><span class="mono" style="font-weight:600;">+${m.trueEffect.toFixed(1)} pts</span></div>
+              <div class="ctrl-row"><span style="color:var(--drawer-muted);">Expected change</span><span id="biasTrueSummary" class="mono" style="font-weight:600;">+${m.trueEffect.toFixed(1)} pts</span></div>
               <div class="ctrl-row"><span style="color:var(--drawer-muted);">Illustrative Bias Inflation</span><span class="mono" style="font-weight:600;color:${m.totalBias > 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)'};">+${m.totalBias.toFixed(1)} pts</span></div>
-              <div class="ctrl-row" style="padding-top:6px;border-top:1px solid var(--drawer-border);font-size:13.5px;font-weight:700;"><span>Reported Outcome</span><span class="mono" style="color:${m.mirage ? 'var(--accent-rose)' : 'var(--accent-emerald)'};">+${m.reported.toFixed(1)} pts</span></div>
+              <div class="ctrl-row" style="padding-top:6px;border-top:1px solid var(--drawer-border);font-size:13.5px;font-weight:700;"><span>Reported change</span><span id="biasReported" class="mono" style="color:${m.mirage ? 'var(--accent-rose)' : 'var(--accent-emerald)'};">+${m.reported.toFixed(1)} pts</span></div>
             </div>
           `;
           drawerFooter.innerHTML = `<strong style="color:#fff;">Tip:</strong> Click any crimson bias band directly inside the water basin to strip it away, or collapse this drawer for a full-screen view.`;
@@ -1935,7 +1961,12 @@
             btn.addEventListener('click', () => { const k = btn.getAttribute('data-bias'); state.bias.safeguards[k] = !state.bias.safeguards[k]; state.bias.waveEnergy = 6.2; renderControls(); });
           });
           const range = document.getElementById('trueEffectRange');
-          if (range) range.addEventListener('input', (e) => { state.bias.trueEffect = parseFloat(e.target.value); renderControls(); });
+          if (range) range.addEventListener('input', (e) => {
+            state.bias.trueEffect = parseFloat(e.target.value);
+            const b = evaluateBias(), reported = document.getElementById('biasReported');
+            for (const id of ['biasTrueLabel', 'biasTrueSummary']) { const el = document.getElementById(id); if (el) el.textContent = `+${b.trueEffect.toFixed(1)} pts`; }
+            if (reported) { reported.textContent = `+${b.reported.toFixed(1)} pts`; reported.style.color = b.mirage ? 'var(--accent-rose)' : 'var(--accent-emerald)'; }
+          });
         } else {
           const m = evaluateDx();
           controlsHost.innerHTML = `
@@ -1945,18 +1976,18 @@
             </div>
             <div class="ctrl-list" style="gap:10px;">
               <div>
-                <div class="ctrl-row" style="margin-bottom:3px;"><span>Clinic Prevalence</span><span class="mono" style="font-weight:700;">${state.dx.prevalence}% (${m.diseased}/200)</span></div>
-                <input id="dxPrev" type="range" min="5" max="75" step="5" value="${state.dx.prevalence}" />
+                <div class="ctrl-row" style="margin-bottom:3px;"><span>Clinic Prevalence</span><span id="dxPrevLabel" class="mono" style="font-weight:700;">${state.dx.prevalence}% (${m.diseased}/200)</span></div>
+                <input id="dxPrev" type="range" min="0" max="100" step="1" value="${state.dx.prevalence}" />
               </div>
               <div>
-                <div class="ctrl-row"><span>Sensitivity (SnNout)</span><span class="mono" style="font-weight:700;">${state.dx.sensitivity}%</span></div>
+                <div class="ctrl-row"><span>Sensitivity (SnNout)</span><span id="dxSensLabel" class="mono" style="font-weight:700;">${state.dx.sensitivity}%</span></div>
                 <div style="font-size:10px;color:var(--drawer-muted);margin-bottom:3px;">High Sensitivity rules OUT when negative</div>
-                <input id="dxSens" type="range" min="50" max="98" step="2" value="${state.dx.sensitivity}" />
+                <input id="dxSens" type="range" min="0" max="100" step="1" value="${state.dx.sensitivity}" />
               </div>
               <div>
-                <div class="ctrl-row"><span>Specificity (SpPin)</span><span class="mono" style="font-weight:700;">${state.dx.specificity}%</span></div>
+                <div class="ctrl-row"><span>Specificity (SpPin)</span><span id="dxSpecLabel" class="mono" style="font-weight:700;">${state.dx.specificity}%</span></div>
                 <div style="font-size:10px;color:var(--drawer-muted);margin-bottom:3px;">High Specificity rules IN when positive</div>
-                <input id="dxSpec" type="range" min="50" max="98" step="2" value="${state.dx.specificity}" />
+                <input id="dxSpec" type="range" min="0" max="100" step="1" value="${state.dx.specificity}" />
               </div>
             </div>
             <div>
@@ -1970,17 +2001,22 @@
               </div>
             </div>
             <div class="ctrl-grid-2">
-              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">PPV (POSITIVE PRED.)</div><div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-emerald);margin-top:2px;">${m.ppv}%</div></div>
-              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">NPV (NEGATIVE PRED.)</div><div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-sky);margin-top:2px;">${m.npv}%</div></div>
-              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">+LR (RULE IN)</div><div class="mono" style="font-size:14px;font-weight:700;margin-top:2px;">${m.lrPos.toFixed(1)}</div></div>
-              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">−LR (RULE OUT)</div><div class="mono" style="font-size:14px;font-weight:700;margin-top:2px;">${m.lrNeg.toFixed(2)}</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">PPV (POSITIVE PRED.)</div><div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-emerald);margin-top:2px;" id="dxPpv">${fmtPct(m.ppv)}</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">NPV (NEGATIVE PRED.)</div><div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-sky);margin-top:2px;" id="dxNpv">${fmtPct(m.npv)}</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">+LR (POSITIVE TEST)</div><div class="mono" style="font-size:14px;font-weight:700;margin-top:2px;" id="dxLrPos">${fmtLR(m.lrPos, 1)}</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">−LR (NEGATIVE TEST)</div><div class="mono" style="font-size:14px;font-weight:700;margin-top:2px;" id="dxLrNeg">${fmtLR(m.lrNeg, 2)}</div></div>
             </div>
           `;
           drawerFooter.innerHTML = `<strong style="color:#fff;">Tip:</strong> Click any outcome card (TP, FP, FN, TN) on the river to spotlight that group, or use the pull-tab to collapse this drawer.`;
 
-          document.getElementById('dxPrev').addEventListener('input', (e) => { state.dx.prevalence = parseInt(e.target.value, 10); renderControls(); });
-          document.getElementById('dxSens').addEventListener('input', (e) => { state.dx.sensitivity = parseInt(e.target.value, 10); renderControls(); });
-          document.getElementById('dxSpec').addEventListener('input', (e) => { state.dx.specificity = parseInt(e.target.value, 10); renderControls(); });
+          const syncDx = () => {
+            const d = evaluateDx(), put = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+            put('dxPrevLabel', `${state.dx.prevalence}% (${d.diseased}/200)`); put('dxSensLabel', `${state.dx.sensitivity}%`); put('dxSpecLabel', `${state.dx.specificity}%`);
+            put('dxPpv', fmtPct(d.ppv)); put('dxNpv', fmtPct(d.npv)); put('dxLrPos', fmtLR(d.lrPos, 1)); put('dxLrNeg', fmtLR(d.lrNeg, 2));
+          };
+          document.getElementById('dxPrev').addEventListener('input', (e) => { state.dx.prevalence = parseInt(e.target.value, 10); syncDx(); });
+          document.getElementById('dxSens').addEventListener('input', (e) => { state.dx.sensitivity = parseInt(e.target.value, 10); syncDx(); });
+          document.getElementById('dxSpec').addEventListener('input', (e) => { state.dx.specificity = parseInt(e.target.value, 10); syncDx(); });
           controlsHost.querySelectorAll('[data-spot]').forEach((btn) => {
             btn.addEventListener('click', () => { state.dx.spotlight = btn.getAttribute('data-spot'); renderControls(); });
           });
