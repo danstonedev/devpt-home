@@ -1212,6 +1212,7 @@ function ebpModule(){
       </div>
       <div class="ebp-hero-actions">
         <a href="${shelfHref}" class="button">Browse Measurement &amp; Evidence shelf ${icon('arrow')}</a>
+        <a href="#ebp-stage-prototype" class="button secondary">Interactive Stage Prototype ↓</a>
         <button type="button" class="button secondary" data-ebp-copy-module>${icon('link')} Copy module link</button>
       </div>
     </section>
@@ -1219,6 +1220,29 @@ function ebpModule(){
       <div class="ebp-pills" role="group" aria-label="APTA EBP 5-step filter">${pills}</div>
     </nav>
     <div class="ebp-steps" data-ebp-steps>${stepHtml}${additionalHtml}</div>
+    <section class="ebp-prototype-band" id="ebp-stage-prototype" aria-labelledby="ebp-prototype-heading">
+      <header class="ebp-prototype-head">
+        <div class="ebp-prototype-copy">
+          <div class="ebp-prototype-badges">
+            <span class="ebp-prototype-badge">Prototype · Concept Preview</span>
+            <span class="tag">In Development · Next-Gen Evidence Stage</span>
+          </div>
+          <h2 id="ebp-prototype-heading">Interactive Evidence Stage Prototype</h2>
+          <p class="ebp-prototype-sub">An experimental, standalone visual stage prototype exploring grounded 2.5D progressive disclosure across three core EBP concepts: a finite <strong>PICO Literature Funnel</strong>, a <strong>Trial Bias &amp; LEFS MCID Tide Gauge</strong>, and a <strong>200-Patient Diagnostic Stream</strong>. Shared here for faculty and learner review alongside the ${plan.totalCount} production Evidence Labs above.</p>
+        </div>
+        <div class="ebp-prototype-actions">
+          <a href="/ebp-stage-prototype.html" target="_blank" rel="noopener" class="button">Open full-screen prototype ${icon('arrow')}</a>
+        </div>
+      </header>
+      <div class="ebp-prototype-frame-wrap">
+        <iframe
+          class="ebp-prototype-frame"
+          src="/ebp-stage-prototype.html"
+          title="DevPT Interactive Evidence Stage Prototype (PICO Funnel, Trial Bias & MCID Tide Gauge, 200-Patient Diagnostic Stream)"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
     <section class="ebp-faculty-strip" aria-labelledby="ebp-faculty-heading">
       <header class="ebp-faculty-head">
         <p class="eyebrow">Faculty quick-start</p>

@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevPT Evidence Stage · Interactive Concept Prototype</title>
+  <link rel="stylesheet" href="/site-fonts.css" />
+  <style>
+    :root {
+      --devpt-paper: #fcfcfb;
+      --devpt-surface: #ffffff;
+      --devpt-ink: #1a1a1a;
+      --devpt-muted: #5e6360;
+      --devpt-line: #dcdddc;
+      --und-green: #009a44;
+      --und-green-dark: #00782f;
+      --und-green-tint: rgba(0, 154, 68, 0.10);
+
+      --stage-bg-1: #0b1222;
+      --stage-bg-2: #121c33;
+      --drawer-bg: rgba(15, 23, 42, 0.94);
+      --drawer-elevated: rgba(30, 41, 59, 0.76);
+      --drawer-border: rgba(148, 163, 184, 0.22);
+      --drawer-text: #f1f5f9;
+      --drawer-muted: #94a3b8;
+
+      --accent-emerald: #10b981;
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--devpt-paper);
+      color: var(--devpt-ink);
+      font-family: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── DevPT Full-Viewport App Shell ── */
+    .devpt-shell {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .activity-rail {
+      background: var(--devpt-surface);
+      border-right: 1px solid var(--devpt-line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .rail-brand {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--und-green-dark);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+      text-decoration: none;
+    }
+
+    .rail-item {
+      position: relative;
+      width: 52px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--devpt-muted);
+      font-size: 10px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .rail-item.active {
+      background: var(--und-green-tint);
+      color: var(--und-green-dark);
+    }
+
+    .rail-item.active::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 9px;
+      bottom: 9px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--und-green-dark);
+    }
+
+    .lab-column {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .lab-topbar {
+      min-height: 52px;
+      background: var(--devpt-surface);
+      border-bottom: 1px solid var(--devpt-line);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .proto-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(138, 101, 0, 0.12);
+      color: #8a6500;
+      border: 1px solid rgba(138, 101, 0, 0.30);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--devpt-line);
+      background: var(--devpt-paper);
+      color: var(--devpt-ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .back-pill:hover { border-color: var(--devpt-ink); }
+
+    .crumb-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .crumb-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lab-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f2f4f3;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--devpt-line);
+    }
+
+    .lab-tab {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--devpt-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .lab-tab.active {
+      background: #ffffff;
+      color: var(--und-green-dark);
+      border-color: rgba(0, 120, 47, 0.25);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .lab-tab:not(.active):hover { color: var(--devpt-ink); }
+
+    /* ── Full-Bleed Interactive Stage ── */
+    .stage-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: radial-gradient(circle at 46% 32%, var(--stage-bg-2) 0%, var(--stage-bg-1) 100%);
+      overflow: hidden;
+    }
+
+    canvas#stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
+
+    /* Floating Guided Story Bar (Steps 1-3) */
+    .story-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(860px, calc(100% - 32px));
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: var(--drawer-text);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      z-index: 15;
+    }
+
+    .story-bar.hidden-bar { display: none; }
+
+    .story-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .story-copy { max-width: 620px; }
+
+    .story-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .step-dots { display: flex; align-items: center; gap: 6px; }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.35);
+      transition: all 0.22s ease;
+    }
+
+    .step-dot.active { width: 22px; background: var(--accent-emerald); }
+    .step-dot.done { background: var(--und-green); }
+
+    .story-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-emerald);
+    }
+
+    .story-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .story-body {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--drawer-muted);
+    }
+
+    .story-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--drawer-muted);
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: #ffffff; text-decoration: underline; }
+
+    .btn-outline-dark {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--und-green-dark);
+      border: 1px solid var(--und-green-dark);
+      border-radius: 8px;
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+    .btn-green:hover { opacity: 0.92; }
+
+    /* ── PainMap-Style Smooth-Sliding Overlay Drawer + Attached Pull-Tab ── */
+    .overlay-drawer-wrap {
+      position: absolute;
+      top: 12px;
+      right: 0;
+      bottom: 12px;
+      width: 336px;
+      display: flex;
+      align-items: stretch;
+      transform: translateX(336px);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .overlay-drawer-wrap.drawer-open { transform: translateX(0); }
+    .overlay-drawer-wrap.hide-pulltab { transform: translateX(380px); }
+
+    .drawer-pulltab {
+      position: absolute;
+      left: -34px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 108px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--drawer-border);
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      color: var(--drawer-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: -8px 4px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .pulltab-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--drawer-text);
+    }
+
+    .overlay-drawer {
+      width: 336px;
+      height: 100%;
+      background: var(--drawer-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--drawer-border);
+      border-right: none;
+      border-radius: 14px 0 0 14px;
+      padding: 15px;
+      color: var(--drawer-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-y: auto;
+      pointer-events: auto;
+      box-shadow: -14px 0 38px rgba(0, 0, 0, 0.36);
+    }
+
+    .ctrl-stack { display: flex; flex-direction: column; gap: 12px; }
+    .ctrl-list { display: flex; flex-direction: column; gap: 7px; }
+    .ctrl-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .ctrl-desc { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--drawer-muted); }
+
+    .ctrl-toggle {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--drawer-text);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .ctrl-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .ctrl-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .ctrl-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+
+    .ctrl-chip {
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: capitalize;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .ctrl-summary {
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: var(--drawer-elevated);
+      border: 1px solid var(--drawer-border);
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .ctrl-metric-box {
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      background: var(--drawer-elevated);
+      border: 1px solid var(--drawer-border);
+    }
+
+    .drawer-footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--drawer-border);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--drawer-muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+
+    .hover-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 260px;
+      color: #f1f5f9;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.40);
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.14s ease;
+      z-index: 30;
+    }
+
+    .hover-tooltip.visible { opacity: 1; }
+
+    @media (max-width: 820px) {
+      .devpt-shell { grid-template-columns: 1fr; }
+      .activity-rail { display: none; }
+      .crumb-group { display: none; }
+      .overlay-drawer-wrap { width: 296px; transform: translateX(296px); }
+      .overlay-drawer { width: 296px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="devpt-shell">
+    <!-- ADR-0051 4-Place DevPT Activity Rail -->
+    <aside class="activity-rail" aria-label="DevPT Activity Rail">
+      <a class="rail-brand" href="/ebp/" target="_top" title="DevPT EBP Module">PT</a>
+      <div class="rail-item" title="Classes">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Classes</span>
+      </div>
+      <div class="rail-item" title="Patients">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+        <span>Patients</span>
+      </div>
+      <div class="rail-item" title="Progress">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Progress</span>
+      </div>
+      <div class="rail-item active" title="Library">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Library</span>
+      </div>
+    </aside>
+
+    <!-- Main Lab Workspace Column -->
+    <div class="lab-column">
+      <!-- DevPT Top Lab Bar -->
+      <header class="lab-topbar">
+        <div class="topbar-left">
+          <span class="proto-pill mono">Prototype</span>
+          <a id="backToEbpLink" class="back-pill" href="/ebp/" target="_top" title="Return to the DevPT EBP Module">
+            ← EBP Module
+          </a>
+          <div class="crumb-group">
+            <span class="mono" style="font-size:11px;font-weight:700;color:var(--und-green-dark);text-transform:uppercase;">Evidence Stage</span>
+            <span style="color:var(--devpt-line);">/</span>
+            <span id="topbarLabTitle" class="crumb-title">PICO Literature Funnel</span>
+          </div>
+        </div>
+
+        <nav class="lab-tabs" role="tablist" aria-label="Interactive prototype concepts">
+          <button class="lab-tab active" data-world="pico" role="tab" aria-selected="true">1 · PICO Funnel</button>
+          <button class="lab-tab" data-world="bias" role="tab" aria-selected="false">2 · Trial Bias &amp; MCID</button>
+          <button class="lab-tab" data-world="dx" role="tab" aria-selected="false">3 · Diagnostic River</button>
+        </nav>
+
+        <div class="topbar-right">
+          <button id="replayIntroBtn" class="hidden back-pill" type="button" title="Replay 4-step guided intro">
+            ↺ Replay intro
+          </button>
+        </div>
+      </header>
+
+      <!-- Full-Bleed Interactive Stage Viewport -->
+      <main class="stage-viewport">
+        <canvas id="stageCanvas" aria-label="Interactive Evidence Stage Prototype"></canvas>
+        <div id="hoverTooltip" class="hover-tooltip"></div>
+
+        <!-- Floating Bottom Story Bar (Steps 1-3) -->
+        <div id="storyBar" class="story-bar">
+          <div class="story-row">
+            <div class="story-copy">
+              <div class="story-meta">
+                <div id="stepDots" class="step-dots">
+                  <span class="step-dot active"></span>
+                  <span class="step-dot"></span>
+                  <span class="step-dot"></span>
+                  <span class="step-dot"></span>
+                </div>
+                <span id="stepLabel" class="story-eyebrow mono">Step 1 of 4</span>
+              </div>
+              <h2 id="stepTitle" class="story-title"></h2>
+              <p id="stepBody" class="story-body"></p>
+            </div>
+
+            <div class="story-actions">
+              <button id="prevStepBtn" class="hidden btn-outline-dark" type="button">← Back</button>
+              <button id="skipIntroBtn" class="btn-ghost" type="button">Skip intro</button>
+              <button id="nextStepBtn" class="btn-green" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PainMap-Style Smooth-Sliding Overlay Drawer + Pull-Tab -->
+        <div id="drawerWrap" class="overlay-drawer-wrap hide-pulltab">
+          <button id="drawerPullTab" class="drawer-pulltab" type="button" aria-label="Toggle lab controls drawer" title="Expand or collapse lab controls">
+            <span id="pullTabChevron" style="font-size:13px;font-weight:700;color:var(--accent-emerald);">›</span>
+            <span class="pulltab-label">Controls</span>
+          </button>
+          <aside class="overlay-drawer">
+            <div id="controlsHost" class="ctrl-stack"></div>
+            <div id="drawerFooter" class="drawer-footer"></div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const FONT_SANS = "'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+      const FONT_MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
+
+      // Hide "← EBP Module" button when already embedded inside the /ebp/ page iframe
+      try {
+        if (window.self !== window.top) {
+          const backLink = document.getElementById('backToEbpLink');
+          if (backLink) backLink.classList.add('hidden');
+        }
+      } catch {}
+
+      const P = {
+        text: '#f1f5f9',
+        textMuted: '#94a3b8',
+        textSoft: '#64748b',
+        grid: 'rgba(148, 163, 184, 0.10)',
+        cardBg: 'rgba(15, 23, 42, 0.92)',
+        cardBorder: 'rgba(148, 163, 184, 0.24)',
+        emerald: '#10b981',
+        emeraldSoft: 'rgba(16, 185, 129, 0.22)',
+        rose: '#fb7185',
+        roseSoft: 'rgba(244, 63, 94, 0.24)',
+        amber: '#fbbf24',
+        amberSoft: 'rgba(245, 158, 11, 0.22)',
+        sky: '#38bdf8',
+        skySoft: 'rgba(56, 189, 248, 0.20)',
+        indigo: '#818cf8',
+        slateParticle: '#94a3b8',
+        tankGlass: 'rgba(255, 255, 255, 0.04)',
+        tankEdge: 'rgba(148, 163, 184, 0.34)',
+        channelBg: 'rgba(255, 255, 255, 0.035)',
+        labelPillBg: 'rgba(15, 23, 42, 0.72)'
+      };
+
+      const LAB_TITLES = {
+        pico: 'PICO Literature Funnel',
+        bias: 'Trial Bias & MCID Tide Gauge',
+        dx: '200-Patient Diagnostic Stream'
+      };
+
+      const initialWorldParam = new URLSearchParams(window.location.search).get('world');
+      const initialWorld = ['pico', 'bias', 'dx'].includes(initialWorldParam) ? initialWorldParam : 'pico';
+
+      const state = {
+        world: initialWorld,
+        step: 1,
+        drawerOpen: false,
+        drawerOffsetPx: 0,
+        stepEnteredAt: performance.now(),
+        mouseX: -999,
+        mouseY: -999,
+        hoveredInfo: null,
+
+        pico: {
+          filters: { P: true, I: true, C: true, O: true },
+          strictness: 'balanced',
+          runStartedAt: performance.now(),
+          particles: []
+        },
+
+        bias: {
+          trueEffect: 6.5,
+          mcid: 9.0,
+          safeguards: { blinding: false, concealment: false, itt: false },
+          currentTrueLevel: 0,
+          currentLayers: { blinding: 0, concealment: 0, itt: 0 },
+          waveEnergy: 0,
+          wavePhase: 0,
+          droplets: []
+        },
+
+        dx: {
+          prevalence: 25,
+          sensitivity: 84,
+          specificity: 86,
+          spotlight: 'all',
+          patients: []
+        }
+      };
+
+      const STORIES = {
+        pico: [
+          {
+            label: 'Step 1 of 4 · Meet One Study',
+            title: 'Start with a single published study in PubMed.',
+            body: 'Before searching, picture one paper—such as a clinical trial or comparative study. Next, we zoom out to a full musculoskeletal database.'
+          },
+          {
+            label: 'Step 2 of 4 · Zooming Out to 12,400 Studies',
+            title: 'Now each dot represents ~56 studies in a 12,400-study pool.',
+            body: 'Reading 12,400 papers is impossible. You need a structured PICO question to screen down to the papers that actually answer your patient’s question.'
+          },
+          {
+            label: 'Step 3 of 4 · Screening Through P, I, C, and O',
+            title: 'Watch the finite reservoir drain through all 4 PICO criteria.',
+            body: 'Unmatched studies peel aside at each gate; only comparative studies matching all active criteria settle into the Evidence Pool below. (In PubMed, search P + I first, then apply C and O while screening abstracts.)'
+          },
+          {
+            label: 'Step 4 of 4 · Live Sandbox',
+            title: 'Toggle P, I, C, or O to watch your evidence pool grow or shrink.',
+            body: 'Click any gate or drawer toggle to re-run the finite 12,400-study search, and hover any settled orb to inspect a sample study.'
+          }
+        ],
+        bias: [
+          {
+            label: 'Step 1 of 4 · Meet One Unit of Recovery',
+            title: 'Emerald water represents real patient improvement on the LEFS.',
+            body: 'The Lower Extremity Functional Scale (LEFS, 0–80 pts) scores higher when patients function better. Start with honest, unbiased recovery—before trial flaws enter.'
+          },
+          {
+            label: 'Step 2 of 4 · Honest Baseline vs. the +9.0 pt MCID',
+            title: 'True recovery settles at +6.5 pts—below the +9.0 pt MCID.',
+            body: 'The dashed gold line marks the Minimal Clinically Important Difference (+9.0 LEFS pts): the smallest gain patients actually notice in daily life. On its own, +6.5 pts falls short.'
+          },
+          {
+            label: 'Step 3 of 4 · How Weak Trial Design Creates a Mirage',
+            title: 'Missing PEDro safeguards pour illustrative crimson bias on top.',
+            body: 'Unblinded assessors, unconcealed allocation, and ignoring dropouts (no Intention-to-Treat) artificially lift the reported score to +11.0 pts—falsely crossing the MCID line.'
+          },
+          {
+            label: 'Step 4 of 4 · Live Sandbox',
+            title: 'Simulate a rigorous trial to strip away bias inflation.',
+            body: 'Click any crimson layer directly inside the basin—or toggle PEDro safeguards in the drawer—to watch the waterline settle.'
+          }
+        ],
+        dx: [
+          {
+            label: 'Step 1 of 4 · Meet Two Clinic Patients',
+            title: 'Solid emerald = Condition Present. Hollow ring = Condition Absent.',
+            body: 'Every particle is one real patient in your clinic (1 dot = 1 patient). Fill and shape encode ground truth so you can always tell who truly has the condition.'
+          },
+          {
+            label: 'Step 2 of 4 · Your 200-Patient Clinic Cohort',
+            title: '200 patients arrive upstream, split by clinic prevalence.',
+            body: 'At 25% prevalence, exactly 50 patients have the condition (solid emerald) and 150 do not (hollow rings). No clinical test has been performed yet.'
+          },
+          {
+            label: 'Step 3 of 4 · Through the Clinical Test Gate',
+            title: 'One test sorts all 200 patients into 4 exact outcomes.',
+            body: 'Flowing left-to-right, the Clinical Test Gate separates Tested Positive (TP + FP → PPV) from Tested Negative (FN + TN → NPV), making predictive values and likelihood ratios visible.'
+          },
+          {
+            label: 'Step 4 of 4 · Live Sandbox',
+            title: 'Shift prevalence or test accuracy—and watch PPV/NPV vs. LRs.',
+            body: 'Drag Clinic Prevalence in the drawer and notice how PPV and NPV swing dramatically while +LR and −LR stay steady.'
+          }
+        ]
+      };
+
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const SAMPLE_AUTHORS = [
+        'Bennell et al. (2022)', 'Skou et al. (2021)', 'Fransen et al. (2020)',
+        'Messier et al. (2023)', 'Kolasinski et al. (2021)', 'Hinman et al. (2024)',
+        'Holden et al. (2022)', 'Roos et al. (2020)', 'Abbott et al. (2021)',
+        'Deyle et al. (2020)', 'Juhl et al. (2019)', 'Bartholdy et al. (2022)'
+      ];
+      const SAMPLE_POPS = ['Knee OA (adults)', 'ACL Reconstruction', 'Low Back Pain', 'Rotator Cuff Tendinopathy'];
+      const SAMPLE_INTS = ['Supervised Strength', 'Manual Therapy', 'Dry Needling', 'Aquatic Therapy'];
+      const SAMPLE_COMPS = ['Usual Care or Sham', 'Waitlist Control', 'No Comparator', 'Home Leaflet'];
+      const SAMPLE_OUTS = ['LEFS / WOMAC Function', 'Pain VAS only', 'EMG Activation', 'KOOS QoL'];
+
+      function initPicoParticles() {
+        const rand = mulberry32(1042);
+        const list = [];
+        const N = 220;
+        for (let i = 0; i < N; i++) {
+          const pScore = rand(), iScore = rand(), cScore = rand(), oScore = rand();
+          list.push({
+            id: i,
+            author: SAMPLE_AUTHORS[i % SAMPLE_AUTHORS.length],
+            pop: pScore < 0.25 ? SAMPLE_POPS[0] : SAMPLE_POPS[1 + (i % 3)],
+            interv: iScore < 0.46 ? SAMPLE_INTS[0] : SAMPLE_INTS[1 + (i % 3)],
+            comp: cScore < 0.52 ? SAMPLE_COMPS[0] : SAMPLE_COMPS[1 + (i % 3)],
+            out: oScore < 0.58 ? SAMPLE_OUTS[0] : SAMPLE_OUTS[1 + (i % 3)],
+            pScore, iScore, cScore, oScore,
+            laneJitter: (rand() - 0.5) * 2,
+            reservoirX: (rand() - 0.5) * 2,
+            reservoirY: rand(),
+            ejectSide: rand() < 0.5 ? -1 : 1,
+            ejectSpread: 0.4 + rand() * 0.6,
+            releaseDelay: (i / N) * 1.45 + rand() * 0.14,
+            fallDuration: 0.95 + rand() * 0.35,
+            phase: rand(),
+            x: 0, y: 0, survives: false, failedAt: null
+          });
+        }
+        state.pico.particles = list;
+      }
+
+      function restartPicoCascade() { state.pico.runStartedAt = performance.now(); }
+
+      function initBiasDroplets() {
+        const rand = mulberry32(2042);
+        const list = [];
+        for (let i = 0; i < 36; i++) {
+          list.push({ xNorm: 0.08 + rand() * 0.84, yNorm: rand(), r: 2.0 + rand() * 2.1, phase: rand() * Math.PI * 2 });
+        }
+        state.bias.droplets = list;
+      }
+
+      function initDxPatients() {
+        const rand = mulberry32(3042);
+        const order = Array.from({ length: 200 }, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+        }
+        const list = [];
+        for (let i = 0; i < 200; i++) {
+          list.push({
+            id: i + 1, rank: order[i], phase: rand(),
+            laneOffset: (rand() - 0.5) * 2, speed: 0.10 + rand() * 0.055,
+            x: 0, y: 0, hasDisease: false, outcome: 'TN'
+          });
+        }
+        state.dx.patients = list;
+      }
+
+      initPicoParticles();
+      initBiasDroplets();
+      initDxPatients();
+
+      function picoThresholds() {
+        if (state.pico.strictness === 'broad') return { P: 0.36, I: 0.58, C: 0.64, O: 0.68 };
+        if (state.pico.strictness === 'strict') return { P: 0.18, I: 0.36, C: 0.42, O: 0.46 };
+        return { P: 0.25, I: 0.46, C: 0.52, O: 0.58 };
+      }
+
+      function evaluatePico() {
+        const th = picoThresholds();
+        const f = state.pico.filters;
+        let passP = 0, passI = 0, passC = 0, passO = 0;
+        for (const p of state.pico.particles) {
+          let failedAt = null;
+          if (f.P && p.pScore > th.P) failedAt = 'P';
+          else {
+            passP++;
+            if (f.I && p.iScore > th.I) failedAt = 'I';
+            else {
+              passI++;
+              if (f.C && p.cScore > th.C) failedAt = 'C';
+              else {
+                passC++;
+                if (f.O && p.oScore > th.O) failedAt = 'O';
+                else passO++;
+              }
+            }
+          }
+          p.failedAt = failedAt;
+          p.survives = failedAt === null;
+        }
+        const scale = 12400 / state.pico.particles.length;
+        const counts = {
+          total: 12400,
+          afterP: f.P ? Math.round(passP * scale) : 12400,
+          afterI: Math.round(passI * scale),
+          afterC: Math.round(passC * scale),
+          afterO: Math.round(passO * scale)
+        };
+        if (!f.P && !f.I && !f.C && !f.O) {
+          counts.afterP = counts.afterI = counts.afterC = counts.afterO = 12400;
+        }
+        return { counts, survivingParticles: passO, studiesPerDot: Math.round(scale) };
+      }
+
+      const BIAS_WEIGHTS = {
+        blinding: { label: 'Unblinded Assessors', pts: 1.8, safeguard: 'Blinded Outcome Assessors', plain: 'Measurer doesn’t know which group the patient is in' },
+        concealment: { label: 'No Concealed Allocation', pts: 1.5, safeguard: 'Concealed Allocation', plain: 'Recruiter can’t peek at the next group assignment' },
+        itt: { label: 'High Dropout (No ITT)', pts: 1.2, safeguard: 'Intention-to-Treat (ITT)', plain: 'Keeps dropouts in the final math so bad outcomes aren’t hidden' }
+      };
+
+      function evaluateBias() {
+        const b = state.bias;
+        const activeBlinding = b.safeguards.blinding ? 0 : BIAS_WEIGHTS.blinding.pts;
+        const activeConcealment = b.safeguards.concealment ? 0 : BIAS_WEIGHTS.concealment.pts;
+        const activeItt = b.safeguards.itt ? 0 : BIAS_WEIGHTS.itt.pts;
+        const totalBias = activeBlinding + activeConcealment + activeItt;
+        const reported = b.trueEffect + totalBias;
+        return { trueEffect: b.trueEffect, mcid: b.mcid, activeBlinding, activeConcealment, activeItt, totalBias, reported, mirage: b.trueEffect < b.mcid && reported >= b.mcid };
+      }
+
+      function evaluateDx() {
+        const { prevalence, sensitivity, specificity, patients } = state.dx;
+        const prev = prevalence / 100, sens = sensitivity / 100, spec = specificity / 100;
+        const diseased = Math.round(200 * prev), healthy = 200 - diseased;
+        const TP = Math.round(diseased * sens), FN = diseased - TP;
+        const TN = Math.round(healthy * spec), FP = healthy - TN;
+        for (const pt of patients) {
+          if (pt.rank < diseased) {
+            pt.hasDisease = true;
+            pt.outcome = pt.rank < TP ? 'TP' : 'FN';
+          } else {
+            pt.hasDisease = false;
+            pt.outcome = (pt.rank - diseased) < TN ? 'TN' : 'FP';
+          }
+        }
+        const testedPos = TP + FP, testedNeg = TN + FN;
+        const ppv = testedPos > 0 ? Math.round((TP / testedPos) * 100) : 0;
+        const npv = testedNeg > 0 ? Math.round((TN / testedNeg) * 100) : 0;
+        const lrPos = (1 - spec) > 0.001 ? sens / (1 - spec) : 99;
+        const lrNeg = spec > 0.001 ? (1 - sens) / spec : 0;
+        return { TP, FP, FN, TN, diseased, healthy, testedPos, testedNeg, ppv, npv, lrPos, lrNeg };
+      }
+
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      const tooltipEl = document.getElementById('hoverTooltip');
+      let W = 1000, H = 640;
+      let clickRegions = [];
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, rect.width);
+        H = Math.max(400, rect.height);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      new ResizeObserver(() => resizeCanvas()).observe(canvas);
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawCallout(x, y, title, subtitle, accentColor, align = 'left') {
+        ctx.save();
+        ctx.font = `600 13.5px ${FONT_SANS}`;
+        const tw = ctx.measureText(title).width;
+        ctx.font = `400 12px ${FONT_SANS}`;
+        const sw = subtitle ? ctx.measureText(subtitle).width : 0;
+        const bw = Math.max(tw, sw) + 28;
+        const bh = subtitle ? 50 : 32;
+        const bx = align === 'center' ? x - bw / 2 : align === 'right' ? x - bw : x;
+        const by = y - bh / 2;
+
+        roundRectPath(bx, by, bw, bh, 10);
+        ctx.fillStyle = P.cardBg; ctx.fill();
+        ctx.strokeStyle = accentColor || P.cardBorder; ctx.lineWidth = 1.25; ctx.stroke();
+
+        roundRectPath(bx + 1, by + 6, 3, bh - 12, 2);
+        ctx.fillStyle = accentColor || P.sky; ctx.fill();
+
+        ctx.fillStyle = P.text; ctx.font = `600 13.5px ${FONT_SANS}`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(title, bx + 14, subtitle ? by + 17 : by + bh / 2);
+
+        if (subtitle) {
+          ctx.fillStyle = P.textMuted; ctx.font = `400 11.5px ${FONT_SANS}`;
+          ctx.fillText(subtitle, bx + 14, by + 35);
+        }
+        ctx.restore();
+      }
+
+      function easeOutCubic(t) {
+        const c = Math.max(0, Math.min(1, t));
+        return 1 - Math.pow(1 - c, 3);
+      }
+
+      function activeStageMetrics() {
+        const effW = Math.max(360, W - state.drawerOffsetPx);
+        return { effW, cx: effW / 2 };
+      }
+
+      function drawPicoWorld(now, dt) {
+        const step = state.step;
+        const elapsed = (now - state.stepEnteredAt) / 1000;
+        const introT = easeOutCubic(elapsed / 0.7);
+        const { effW, cx } = activeStageMetrics();
+        const bottomPad = step < 4 ? 136 : 20;
+        const usableH = H - bottomPad;
+        clickRegions = [];
+
+        const grad = ctx.createRadialGradient(cx, usableH * 0.25, 10, cx, usableH * 0.45, Math.max(effW, H) * 0.6);
+        grad.addColorStop(0, 'rgba(99, 102, 241, 0.12)');
+        grad.addColorStop(1, 'rgba(11, 18, 34, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        if (step === 1) {
+          const py = usableH * 0.46 + Math.sin(now * 0.0022) * 5;
+          const glow = ctx.createRadialGradient(cx, py, 2, cx, py, 48);
+          glow.addColorStop(0, 'rgba(129, 140, 248, 0.55)');
+          glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.16)');
+          glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, py, 48, 0, Math.PI * 2); ctx.fill();
+
+          ctx.beginPath(); ctx.arc(cx, py, 9.5, 0, Math.PI * 2); ctx.fillStyle = P.indigo; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx - 2.5, py - 2.5, 3, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+
+          ctx.strokeStyle = P.indigo; ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(cx + 16, py); ctx.lineTo(cx + 48, py); ctx.stroke();
+
+          drawCallout(cx + 52, py, '1 Published Clinical Study', 'e.g., a clinical trial or comparative study in PubMed', P.indigo, 'left');
+          return;
+        }
+
+        if (step === 2) {
+          const poolTop = 90;
+          const poolH = Math.min(310, usableH - 126);
+          const poolW = Math.min(effW - 96, 680);
+
+          ctx.fillStyle = P.text; ctx.font = `700 16px ${FONT_SANS}`; ctx.textAlign = 'center';
+          ctx.fillText('All PubMed Musculoskeletal Literature · 12,400 Studies', cx, 46);
+          ctx.fillStyle = P.textMuted; ctx.font = `400 12px ${FONT_MONO}`;
+          ctx.fillText('Zoomed out: 220 dots shown (1 dot ≈ 56 studies) · Unsorted before PICO', cx, 68);
+
+          roundRectPath(cx - poolW / 2, poolTop, poolW, poolH, 16);
+          ctx.fillStyle = P.channelBg; ctx.fill();
+          ctx.strokeStyle = P.cardBorder; ctx.lineWidth = 1; ctx.stroke();
+
+          for (const pt of state.pico.particles) {
+            const tx = cx + pt.laneJitter * (poolW * 0.45);
+            const ty = poolTop + 22 + pt.phase * (poolH - 44);
+            const x = cx + (tx - cx) * introT + Math.sin(now * 0.0012 + pt.id) * 2.5;
+            const y = poolTop + poolH / 2 + (ty - (poolTop + poolH / 2)) * introT + Math.cos(now * 0.001 + pt.id) * 2;
+            ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.78)'; ctx.fill();
+          }
+          return;
+        }
+
+        const { survivingParticles, studiesPerDot } = evaluatePico();
+        const runSec = (now - state.pico.runStartedAt) / 1000;
+
+        const maxFunnelW = Math.min(effW - 120, 560);
+        const resW = maxFunnelW * 0.88;
+        const resTop = 40;
+        const resH = 34;
+        const topY = resTop + resH + 8;
+        const poolH = 80;
+        const poolBottom = usableH - 10;
+        const poolTop = poolBottom - poolH;
+        const stageHeight = poolTop - topY;
+
+        const totalParticles = state.pico.particles.length;
+        const scale = 12400 / totalParticles;
+        let waitingCount = 0, settledCount = 0, finishedCount = 0;
+        const livePass = { P: 0, I: 0, C: 0, O: 0 };
+        const settledList = [];
+        const gateFracs = { P: 0.16, I: 0.39, C: 0.62, O: 0.85 };
+
+        for (const pt of state.pico.particles) {
+          if (runSec < pt.releaseDelay) waitingCount++;
+          else {
+            const prog = (runSec - pt.releaseDelay) / pt.fallDuration;
+            const failFrac = pt.failedAt ? gateFracs[pt.failedAt] : 1.1;
+            if (prog >= gateFracs.P && pt.failedAt !== 'P') livePass.P++;
+            if (prog >= gateFracs.I && pt.failedAt !== 'P' && pt.failedAt !== 'I') livePass.I++;
+            if (prog >= gateFracs.C && pt.failedAt !== 'P' && pt.failedAt !== 'I' && pt.failedAt !== 'C') livePass.C++;
+            if (prog >= gateFracs.O && pt.survives) livePass.O++;
+            if (pt.survives) { if (prog >= 1) { settledCount++; finishedCount++; settledList.push(pt); } }
+            else if (prog >= failFrac + 0.30) finishedCount++;
+          }
+        }
+
+        const runComplete = finishedCount >= totalParticles;
+        const remainingStudies = Math.round(waitingCount * scale);
+        const livePoolStudies = Math.round(settledCount * scale);
+
+        const gateKeys = [
+          { key: 'P', title: 'P · Population', meaning: 'Who: Adults with Knee OA', excludes: 'Excludes ACL, LBP, shoulder', livePassed: Math.round(livePass.P * scale), color: P.indigo, yFrac: gateFracs.P, wFrac: 0.84 },
+          { key: 'I', title: 'I · Intervention', meaning: 'Treatment: Supervised Strength', excludes: 'Excludes dry needling, aquatic', livePassed: Math.round(livePass.I * scale), color: P.sky, yFrac: gateFracs.I, wFrac: 0.72 },
+          { key: 'C', title: 'C · Comparison', meaning: 'Control: Usual Care or Sham (placebo)', excludes: 'Excludes no-control studies', livePassed: Math.round(livePass.C * scale), color: '#2dd4bf', yFrac: gateFracs.C, wFrac: 0.62 },
+          { key: 'O', title: 'O · Outcome (Screening)', meaning: 'Measured: LEFS / WOMAC Function', excludes: 'Excludes pain-only / EMG', livePassed: Math.round(livePass.O * scale), color: P.emerald, yFrac: gateFracs.O, wFrac: 0.54 }
+        ];
+
+        function drawPicoGateIcon(key, ix, iy, color, active) {
+          ctx.save();
+          ctx.strokeStyle = active ? color : P.textSoft;
+          ctx.fillStyle = active ? color : P.textSoft;
+          ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          if (key === 'P') {
+            ctx.beginPath(); ctx.arc(ix, iy - 4, 3.2, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(ix, iy + 6.5, 6, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+          } else if (key === 'I') {
+            ctx.beginPath(); ctx.moveTo(ix - 5, iy); ctx.lineTo(ix + 5, iy);
+            ctx.moveTo(ix - 6, iy - 4); ctx.lineTo(ix - 6, iy + 4);
+            ctx.moveTo(ix + 6, iy - 4); ctx.lineTo(ix + 6, iy + 4); ctx.stroke();
+          } else if (key === 'C') {
+            ctx.beginPath(); ctx.moveTo(ix, iy - 5); ctx.lineTo(ix, iy + 5);
+            ctx.moveTo(ix - 6, iy - 2.5); ctx.lineTo(ix + 6, iy - 2.5);
+            ctx.moveTo(ix - 3, iy + 5); ctx.lineTo(ix + 3, iy + 5); ctx.stroke();
+            ctx.beginPath(); ctx.arc(ix - 5.5, iy + 1, 2, 0, Math.PI); ctx.stroke();
+            ctx.beginPath(); ctx.arc(ix + 5.5, iy + 1, 2, 0, Math.PI); ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(ix, iy, 6.2, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(ix, iy, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = P.text; ctx.font = `600 12px ${FONT_MONO}`;
+        const resHeader = remainingStudies > 0
+          ? `PubMed Reservoir · ${remainingStudies.toLocaleString()} / 12,400 left (1 dot ≈ ${studiesPerDot})`
+          : `PubMed Reservoir · All 12,400 studies screened ✓ (1 dot ≈ ${studiesPerDot})`;
+        ctx.fillText(resHeader, cx, 21);
+
+        roundRectPath(cx - resW / 2, resTop, resW, resH, 10);
+        ctx.fillStyle = P.channelBg; ctx.fill();
+        ctx.strokeStyle = P.cardBorder; ctx.lineWidth = 1; ctx.stroke();
+
+        const remainFrac = waitingCount / totalParticles;
+        if (remainFrac > 0.005) {
+          ctx.save();
+          roundRectPath(cx - resW / 2, resTop, resW, resH, 10); ctx.clip();
+          const fillH = resH * remainFrac;
+          ctx.fillStyle = 'rgba(129, 140, 248, 0.14)';
+          ctx.fillRect(cx - resW / 2, resTop + (resH - fillH), resW, fillH);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx - maxFunnelW * 0.44, topY);
+        ctx.lineTo(cx + maxFunnelW * 0.44, topY);
+        ctx.lineTo(cx + maxFunnelW * 0.22, poolTop);
+        ctx.lineTo(cx - maxFunnelW * 0.22, poolTop);
+        ctx.closePath();
+        const fGrad = ctx.createLinearGradient(0, topY, 0, poolTop);
+        fGrad.addColorStop(0, 'rgba(129,140,248,0.06)');
+        fGrad.addColorStop(1, 'rgba(16,185,129,0.12)');
+        ctx.fillStyle = fGrad; ctx.fill();
+        ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+
+        const volumeFrac = Math.min(1, settledCount / Math.max(1, totalParticles * 0.55));
+        const poolW = Math.min(effW - 44, Math.max(380, 380 + volumeFrac * 120));
+        const poolX = cx - poolW / 2;
+
+        roundRectPath(poolX, poolTop, poolW, poolH, 14);
+        ctx.fillStyle = P.tankGlass; ctx.fill();
+
+        const fillRatio = survivingParticles > 0 ? Math.min(1, settledCount / Math.max(12, totalParticles * 0.35)) : 0;
+        if (settledCount > 0) {
+          ctx.save();
+          roundRectPath(poolX, poolTop, poolW, poolH, 14); ctx.clip();
+          const liquidH = Math.max(20, (poolH - 22) * (0.30 + 0.70 * fillRatio));
+          const lGrad = ctx.createLinearGradient(0, poolBottom - liquidH, 0, poolBottom);
+          lGrad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+          lGrad.addColorStop(1, 'rgba(16, 185, 129, 0.40)');
+          ctx.fillStyle = lGrad;
+          ctx.fillRect(poolX, poolBottom - liquidH, poolW, liquidH);
+          ctx.restore();
+        }
+
+        roundRectPath(poolX, poolTop, poolW, poolH, 14);
+        ctx.strokeStyle = settledCount > 0 ? P.emerald : P.cardBorder;
+        ctx.lineWidth = settledCount > 0 ? 1.6 : 1.1; ctx.stroke();
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = P.text; ctx.font = `600 11.5px ${FONT_MONO}`;
+        const poolTitle = settledCount > 0
+          ? `Matching Evidence Pool · ~${livePoolStudies.toLocaleString()} Studies (${settledCount} dots × ~${studiesPerDot})`
+          : 'Matching Evidence Pool · Waiting for matches…';
+        ctx.fillText(poolTitle, cx, poolTop + 15);
+
+        const settledSlotMap = new Map();
+        const innerPadX = 22, usablePoolW = poolW - innerPadX * 2;
+        const maxCols = Math.max(10, Math.floor(usablePoolW / 12));
+        const totalRows = Math.max(1, Math.ceil(settledList.length / maxCols));
+        const gridAreaTop = poolTop + 28, gridAreaH = poolBottom - 10 - gridAreaTop;
+        settledList.forEach((pt, idx) => {
+          const row = Math.floor(idx / maxCols), col = idx % maxCols;
+          const rowCount = Math.min(maxCols, settledList.length - row * maxCols);
+          const spacing = Math.min(16, usablePoolW / Math.max(1, rowCount));
+          const sx = cx - ((rowCount - 1) * spacing) / 2 + col * spacing;
+          const sy = totalRows === 1 ? gridAreaTop + gridAreaH * 0.5 : gridAreaTop + 6 + (row / Math.max(1, totalRows - 1)) * (gridAreaH - 12);
+          settledSlotMap.set(pt.id, { x: sx, y: sy });
+        });
+
+        let hovered = null, minHoverDist = 14;
+        const halfWAt = (u) => maxFunnelW * (0.40 - 0.22 * Math.min(1, u));
+
+        for (const pt of state.pico.particles) {
+          if (runSec >= pt.releaseDelay && pt.survives && (runSec - pt.releaseDelay) / pt.fallDuration >= 1) continue;
+          let px, py, alpha = 1, radius = 2.6, color = P.indigo, visible = true;
+          if (runSec < pt.releaseDelay) {
+            px = cx + pt.reservoirX * (resW * 0.45);
+            py = resTop + 7 + pt.reservoirY * (resH - 14);
+            alpha = 0.72; radius = 2.2; color = 'rgba(148, 163, 184, 0.80)';
+          } else {
+            const prog = (runSec - pt.releaseDelay) / pt.fallDuration;
+            const failFrac = pt.failedAt ? gateFracs[pt.failedAt] : 1.1;
+            if (prog < failFrac) {
+              py = topY + stageHeight * Math.min(1, prog);
+              px = cx + pt.laneJitter * halfWAt(prog) * 0.80;
+              if (pt.survives && prog > 0.76) { color = P.emerald; radius = 3.3; }
+              else if (prog > 0.39) { color = P.sky; }
+            } else {
+              const dtFail = (prog - failFrac) / 0.30;
+              if (dtFail >= 1) visible = false;
+              else {
+                const ease = easeOutCubic(dtFail);
+                py = topY + stageHeight * (failFrac + dtFail * 0.12);
+                const baseW = halfWAt(failFrac);
+                px = cx + pt.laneJitter * baseW * 0.60 + pt.ejectSide * (baseW * 0.45 + ease * (68 + pt.ejectSpread * 48));
+                alpha = Math.max(0, 0.62 * (1 - ease));
+                color = P.slateParticle; radius = 2.1;
+              }
+            }
+          }
+          if (!visible) continue;
+          pt.x = px; pt.y = py;
+          ctx.save(); ctx.globalAlpha = alpha;
+          ctx.beginPath(); ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fillStyle = color; ctx.fill(); ctx.restore();
+        }
+
+        for (const g of gateKeys) {
+          const gy = topY + stageHeight * g.yFrac;
+          const gw = Math.max(276, maxFunnelW * g.wFrac);
+          const active = state.pico.filters[g.key];
+          const rx = cx - gw / 2, rh = 40, ry = gy - rh / 2;
+
+          if (step === 4) {
+            clickRegions.push({
+              x: rx, y: ry, w: gw, h: rh, cursor: 'pointer',
+              onClick: () => { state.pico.filters[g.key] = !state.pico.filters[g.key]; restartPicoCascade(); renderControls(); }
+            });
+          }
+
+          roundRectPath(rx, ry, gw, rh, 12);
+          ctx.fillStyle = active ? P.cardBg : P.channelBg; ctx.fill();
+          ctx.strokeStyle = active ? g.color : P.cardBorder;
+          ctx.lineWidth = active ? 1.7 : 1;
+          if (!active) ctx.setLineDash([4, 4]);
+          ctx.stroke(); ctx.setLineDash([]);
+
+          const iconCx = rx + 20;
+          ctx.beginPath(); ctx.arc(iconCx, gy, 12, 0, Math.PI * 2);
+          ctx.fillStyle = active ? 'rgba(255,255,255,0.06)' : 'transparent'; ctx.fill();
+          drawPicoGateIcon(g.key, iconCx, gy, g.color, active);
+
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = active ? P.text : P.textSoft; ctx.font = `700 12px ${FONT_SANS}`;
+          ctx.fillText(g.title, rx + 39, gy - 7);
+
+          ctx.fillStyle = active ? P.textMuted : P.textSoft; ctx.font = `400 10.5px ${FONT_SANS}`;
+          ctx.fillText(active ? g.meaning : 'Filter bypassed (all studies pass)', rx + 39, gy + 8);
+
+          ctx.textAlign = 'right'; ctx.fillStyle = active ? g.color : P.textSoft; ctx.font = `600 10.5px ${FONT_MONO}`;
+          ctx.fillText(active ? `~${g.livePassed.toLocaleString()} pass` : 'OFF', rx + gw - 12, gy);
+
+          if (active && effW - (rx + gw) > 150) {
+            ctx.textAlign = 'left'; ctx.fillStyle = P.textMuted; ctx.font = `500 10.5px ${FONT_SANS}`;
+            ctx.fillText(`↘ ${g.excludes}`, rx + gw + 10, gy);
+          }
+        }
+
+        for (const pt of settledList) {
+          const slot = settledSlotMap.get(pt.id);
+          const px = slot.x, py = slot.y + Math.sin(now * 0.002 + pt.id * 0.5) * 0.8;
+          pt.x = px; pt.y = py;
+          ctx.beginPath(); ctx.arc(px, py, 4.0, 0, Math.PI * 2);
+          ctx.fillStyle = P.emerald; ctx.fill();
+
+          if (step === 4) {
+            const d = Math.hypot(state.mouseX - px, state.mouseY - py);
+            if (d < minHoverDist) {
+              minHoverDist = d;
+              hovered = { x: px, y: py, title: pt.author, badge: 'Matched all active PICO criteria', badgeColor: P.emerald, detail: `${pt.pop} · ${pt.interv} vs ${pt.comp}` };
+            }
+          }
+        }
+
+        if (step === 3 && runComplete) {
+          const btnW = 124, btnH = 26, bx = effW - btnW - 20, by = 14;
+          roundRectPath(bx, by, btnW, btnH, 999);
+          ctx.fillStyle = P.cardBg; ctx.fill();
+          ctx.strokeStyle = P.sky; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = P.text; ctx.font = `600 11px ${FONT_SANS}`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('↺ Re-run search', bx + btnW / 2, by + btnH / 2);
+          clickRegions.push({ x: bx, y: by, w: btnW, h: btnH, cursor: 'pointer', onClick: () => restartPicoCascade() });
+        }
+
+        state.hoveredInfo = hovered;
+      }
+
+      function drawBiasWorld(now, dt) {
+        const step = state.step;
+        const { effW, cx } = activeStageMetrics();
+        const bottomPad = step < 4 ? 136 : 24;
+        const usableH = H - bottomPad;
+        clickRegions = [];
+
+        if (step === 1) {
+          const py = usableH * 0.46 + Math.sin(now * 0.0024) * 5;
+          const glow = ctx.createRadialGradient(cx, py, 2, cx, py, 50);
+          glow.addColorStop(0, 'rgba(16, 185, 129, 0.45)');
+          glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, py, 50, 0, Math.PI * 2); ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(cx, py - 15);
+          ctx.bezierCurveTo(cx + 12, py - 2, cx + 13, py + 11, cx, py + 13);
+          ctx.bezierCurveTo(cx - 13, py + 11, cx - 12, py - 2, cx, py - 15);
+          ctx.closePath(); ctx.fillStyle = P.emerald; ctx.fill();
+
+          ctx.beginPath(); ctx.arc(cx - 3.5, py + 2, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.fill();
+
+          ctx.strokeStyle = P.emerald; ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(cx + 18, py); ctx.lineTo(cx + 48, py); ctx.stroke();
+
+          drawCallout(cx + 52, py, 'Real Patient Improvement (LEFS)', 'Lower Extremity Functional Scale (0–80 pts, higher = better)', P.emerald, 'left');
+          return;
+        }
+
+        const metrics = evaluateBias();
+        const targetTrue = metrics.trueEffect;
+        const showBias = step >= 3;
+        const targetBlinding = showBias ? metrics.activeBlinding : 0;
+        const targetConcealment = showBias ? metrics.activeConcealment : 0;
+        const targetItt = showBias ? metrics.activeItt : 0;
+
+        const lerpRate = Math.min(1, dt * 5.2);
+        const prevSum = state.bias.currentTrueLevel + state.bias.currentLayers.blinding + state.bias.currentLayers.concealment + state.bias.currentLayers.itt;
+        state.bias.currentTrueLevel += (targetTrue - state.bias.currentTrueLevel) * lerpRate;
+        state.bias.currentLayers.blinding += (targetBlinding - state.bias.currentLayers.blinding) * lerpRate;
+        state.bias.currentLayers.concealment += (targetConcealment - state.bias.currentLayers.concealment) * lerpRate;
+        state.bias.currentLayers.itt += (targetItt - state.bias.currentLayers.itt) * lerpRate;
+        const nextSum = state.bias.currentTrueLevel + state.bias.currentLayers.blinding + state.bias.currentLayers.concealment + state.bias.currentLayers.itt;
+        if (Math.abs(nextSum - prevSum) > 0.015) state.bias.waveEnergy = Math.min(7.0, state.bias.waveEnergy + Math.abs(nextSum - prevSum) * 8.5);
+        state.bias.waveEnergy *= Math.exp(-dt * 2.2);
+        state.bias.wavePhase += dt * 4.5;
+
+        const tankW = Math.min(effW - 220, 460);
+        const tankX = cx - tankW / 2 - 8;
+        const tankTop = 62;
+        const tankBottom = usableH - 24;
+        const tankH = tankBottom - tankTop;
+        const maxPts = 14;
+        const yForPts = (pts) => tankBottom - (pts / maxPts) * tankH;
+
+        ctx.save();
+        ctx.font = `500 11px ${FONT_MONO}`;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let ptVal = 0; ptVal <= maxPts; ptVal += 2) {
+          const y = yForPts(ptVal);
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(tankX, y); ctx.lineTo(tankX + tankW, y); ctx.stroke();
+          ctx.fillStyle = P.textMuted; ctx.fillText(`+${ptVal} pts`, tankX - 12, y);
+        }
+        ctx.restore();
+
+        roundRectPath(tankX, tankTop, tankW, tankH, 14);
+        ctx.fillStyle = P.tankGlass; ctx.fill();
+
+        const waveOffset = (xFrac, ampScale = 1) => {
+          const amp = (1.5 + state.bias.waveEnergy) * ampScale;
+          return Math.sin(xFrac * Math.PI * 3 + state.bias.wavePhase) * amp + Math.cos(xFrac * Math.PI * 5 - state.bias.wavePhase * 0.7) * (amp * 0.4);
+        };
+
+        const pendingLabels = [];
+        ctx.save();
+        roundRectPath(tankX, tankTop, tankW, tankH, 14); ctx.clip();
+
+        function drawLiquidBand(bottomPts, topPts, fillTop, fillBottom, label, ptsVal, layerKey) {
+          if (topPts - bottomPts < 0.04) return;
+          const yTop = yForPts(topPts), yBot = yForPts(bottomPts);
+          const grad = ctx.createLinearGradient(0, yTop, 0, yBot);
+          grad.addColorStop(0, fillTop); grad.addColorStop(1, fillBottom);
+
+          ctx.beginPath(); ctx.moveTo(tankX, yBot);
+          const segs = 36;
+          for (let i = 0; i <= segs; i++) {
+            const f = i / segs;
+            ctx.lineTo(tankX + f * tankW, yTop + waveOffset(f, layerKey === 'true' ? 0.6 : 1.0));
+          }
+          ctx.lineTo(tankX + tankW, yBot); ctx.closePath();
+          ctx.fillStyle = grad; ctx.fill();
+
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const f = i / segs;
+            const x = tankX + f * tankW, y = yTop + waveOffset(f, layerKey === 'true' ? 0.6 : 1.0);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+          const bandH = yBot - yTop;
+          if (bandH > 20) {
+            const suffix = step === 4 && layerKey !== 'true' ? ' · Click to strip' : '';
+            pendingLabels.push({ text: `${label} (+${ptsVal.toFixed(1)} pts)${suffix}`, x: tankX + tankW / 2, y: (yTop + yBot) / 2 });
+          }
+          if (step === 4 && layerKey !== 'true') {
+            clickRegions.push({
+              x: tankX, y: yTop, w: tankW, h: Math.max(20, bandH), cursor: 'pointer',
+              onClick: () => { state.bias.safeguards[layerKey] = true; state.bias.waveEnergy = 6.2; renderControls(); }
+            });
+          }
+        }
+
+        const hTrue = state.bias.currentTrueLevel;
+        drawLiquidBand(0, hTrue, 'rgba(16, 185, 129, 0.84)', 'rgba(5, 150, 105, 0.94)', 'True LEFS Improvement', metrics.trueEffect, 'true');
+
+        const trueTopY = yForPts(hTrue);
+        for (const d of state.bias.droplets) {
+          const dy = tankBottom - d.yNorm * (tankBottom - trueTopY - 8);
+          if (dy < trueTopY + 6) continue;
+          const dx = tankX + d.xNorm * tankW + Math.sin(now * 0.0014 + d.phase) * 3.5;
+          ctx.beginPath(); ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.20)'; ctx.fill();
+        }
+
+        let cursorPts = hTrue;
+        const layerSpecs = [
+          { key: 'itt', h: state.bias.currentLayers.itt, pts: BIAS_WEIGHTS.itt.pts, label: BIAS_WEIGHTS.itt.label, c1: 'rgba(244, 63, 94, 0.72)', c2: 'rgba(225, 29, 72, 0.82)' },
+          { key: 'concealment', h: state.bias.currentLayers.concealment, pts: BIAS_WEIGHTS.concealment.pts, label: BIAS_WEIGHTS.concealment.label, c1: 'rgba(251, 113, 133, 0.74)', c2: 'rgba(244, 63, 94, 0.84)' },
+          { key: 'blinding', h: state.bias.currentLayers.blinding, pts: BIAS_WEIGHTS.blinding.pts, label: BIAS_WEIGHTS.blinding.label, c1: 'rgba(253, 164, 175, 0.78)', c2: 'rgba(251, 113, 133, 0.88)' }
+        ];
+        for (const l of layerSpecs) {
+          drawLiquidBand(cursorPts, cursorPts + l.h, l.c1, l.c2, l.label, l.pts, l.key);
+          cursorPts += l.h;
+        }
+        ctx.restore();
+
+        roundRectPath(tankX, tankTop, tankW, tankH, 14);
+        ctx.strokeStyle = P.tankEdge; ctx.lineWidth = 1.6; ctx.stroke();
+
+        const mcidY = yForPts(metrics.mcid);
+        ctx.save();
+        ctx.strokeStyle = P.amber; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(tankX - 6, mcidY); ctx.lineTo(tankX + tankW + 10, mcidY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const mcidText = `LEFS MCID +${metrics.mcid.toFixed(1)} pts`;
+        ctx.font = `700 11px ${FONT_MONO}`;
+        const mw = ctx.measureText(mcidText).width + 18;
+        roundRectPath(tankX + tankW + 10, mcidY - 12, mw, 24, 999);
+        ctx.fillStyle = P.amberSoft; ctx.fill();
+        ctx.strokeStyle = P.amber; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = P.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(mcidText, tankX + tankW + 10 + mw / 2, mcidY);
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = `600 11.5px ${FONT_SANS}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const lbl of pendingLabels) {
+          const tw = ctx.measureText(lbl.text).width + 20;
+          roundRectPath(lbl.x - tw / 2, lbl.y - 10, tw, 20, 999);
+          ctx.fillStyle = P.labelPillBg; ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillText(lbl.text, lbl.x, lbl.y);
+        }
+        ctx.restore();
+
+        const reportedDisplay = step === 2 ? metrics.trueEffect : metrics.reported;
+        const isMirageNow = step >= 3 && metrics.mirage;
+        const verdictText = isMirageNow
+          ? `Reported +${reportedDisplay.toFixed(1)} LEFS pts · FALSE MIRAGE (Bias pushed it past +9.0 MCID)`
+          : reportedDisplay >= metrics.mcid
+            ? `Reported +${reportedDisplay.toFixed(1)} LEFS pts · Clinically Meaningful (≥ +9.0 MCID)`
+            : `Reported +${reportedDisplay.toFixed(1)} LEFS pts · Below +9.0 LEFS MCID`;
+        const verdictColor = isMirageNow ? P.rose : reportedDisplay >= metrics.mcid ? P.emerald : P.sky;
+
+        ctx.save();
+        ctx.font = `600 12px ${FONT_MONO}`;
+        const vw = ctx.measureText(verdictText).width + 26;
+        roundRectPath(cx - vw / 2, 18, vw, 28, 999);
+        ctx.fillStyle = P.cardBg; ctx.fill();
+        ctx.strokeStyle = verdictColor; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = verdictColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(verdictText, cx, 32);
+        ctx.restore();
+
+        state.hoveredInfo = null;
+      }
+
+      function drawPatientGlyph(x, y, hasDisease, r, alpha = 1, colorOverride = null) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (hasDisease) {
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = colorOverride || P.emerald; ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.strokeStyle = colorOverride || P.sky;
+          ctx.lineWidth = Math.max(1.6, r * 0.42); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawDxWorld(now, dt) {
+        const step = state.step;
+        const elapsed = (now - state.stepEnteredAt) / 1000;
+        const introT = easeOutCubic(elapsed / 0.75);
+        const { effW, cx } = activeStageMetrics();
+        const bottomPad = step < 4 ? 136 : 22;
+        const usableH = H - bottomPad;
+        const metrics = evaluateDx();
+        clickRegions = [];
+
+        if (step === 1) {
+          const y = usableH * 0.45;
+          const leftX = cx - 155, rightX = cx + 155;
+
+          const g1 = ctx.createRadialGradient(leftX, y, 2, leftX, y, 38);
+          g1.addColorStop(0, 'rgba(16, 185, 129, 0.35)'); g1.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(leftX, y, 38, 0, Math.PI * 2); ctx.fill();
+          drawPatientGlyph(leftX, y, true, 10.5, 1);
+          drawCallout(leftX, y + 56, 'Solid Orb = Condition Present', 'Patient truly has the target condition', P.emerald, 'center');
+
+          const g2 = ctx.createRadialGradient(rightX, y, 2, rightX, y, 38);
+          g2.addColorStop(0, 'rgba(56, 189, 248, 0.28)'); g2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(rightX, y, 38, 0, Math.PI * 2); ctx.fill();
+          drawPatientGlyph(rightX, y, false, 10.5, 1);
+          drawCallout(rightX, y + 56, 'Hollow Ring = Condition Absent', 'Patient does NOT have the target condition', P.sky, 'center');
+          return;
+        }
+
+        if (step === 2) {
+          const boxW = Math.min(effW - 96, 600);
+          const boxH = Math.min(300, usableH - 130);
+          const boxX = cx - boxW / 2, boxY = 88;
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = P.text; ctx.font = `700 16px ${FONT_SANS}`;
+          ctx.fillText(`200 Clinic Patients · ${state.dx.prevalence}% Prevalence`, cx, 44);
+          ctx.fillStyle = P.textMuted; ctx.font = `400 12px ${FONT_MONO}`;
+          ctx.fillText(`Exactly ${metrics.diseased} Condition Present (solid emerald) · ${metrics.healthy} Condition Absent (hollow rings)`, cx, 66);
+
+          roundRectPath(boxX, boxY, boxW, boxH, 16);
+          ctx.fillStyle = P.channelBg; ctx.fill();
+          ctx.strokeStyle = P.cardBorder; ctx.lineWidth = 1; ctx.stroke();
+
+          const cols = 20, rows = 10, padX = 28, padY = 26;
+          const cellW = (boxW - padX * 2) / (cols - 1), cellH = (boxH - padY * 2) / (rows - 1);
+          state.dx.patients.forEach((pt, idx) => {
+            const c = idx % cols, r = Math.floor(idx / cols);
+            const tx = boxX + padX + c * cellW, ty = boxY + padY + r * cellH;
+            const x = cx + (tx - cx) * introT;
+            const y = boxY + boxH / 2 + (ty - (boxY + boxH / 2)) * introT + Math.sin(now * 0.0018 + idx * 0.2) * 1.5;
+            drawPatientGlyph(x, y, pt.hasDisease, 4.5, 0.94);
+          });
+          return;
+        }
+
+        const padLeft = 24, padRight = 24;
+        const startX = padLeft + 18;
+        const gateX = effW * 0.36;
+        const badgeW = 130, bracketAreaW = 90;
+        const endX = effW - padRight - badgeW - bracketAreaW - 8;
+        const topY = 78;
+        const flowH = usableH - topY - 20;
+
+        ctx.font = `600 10.5px ${FONT_MONO}`;
+        ctx.fillStyle = P.textMuted;
+        ctx.textAlign = 'left'; ctx.fillText('1. CLINIC PATIENTS (200)', padLeft, 26);
+        ctx.textAlign = 'center'; ctx.fillText('2. CLINICAL TEST GATE', gateX, 26);
+        ctx.textAlign = 'right'; ctx.fillText('3. EXACT OUTCOMES & PREDICTIVE VALUES', effW - padRight, 26);
+
+        const channels = [
+          { key: 'TP', label: 'True Positive', count: metrics.TP, yFrac: 0.13, color: P.emerald, note: 'Condition present · Tested +' },
+          { key: 'FP', label: 'False Positive', count: metrics.FP, yFrac: 0.37, color: P.amber, note: 'Condition absent · Tested + (false alarm)' },
+          { key: 'FN', label: 'False Negative', count: metrics.FN, yFrac: 0.63, color: P.rose, note: 'Condition present · Tested − (missed)' },
+          { key: 'TN', label: 'True Negative', count: metrics.TN, yFrac: 0.87, color: P.sky, note: 'Condition absent · Tested −' }
+        ];
+        const chMap = {};
+        for (const ch of channels) { ch.y = topY + flowH * ch.yFrac; chMap[ch.key] = ch; }
+
+        const upstreamMidY = topY + flowH * 0.5;
+        for (const ch of channels) {
+          const isSpot = state.dx.spotlight === 'all' || state.dx.spotlight === ch.key;
+          const bandH = Math.max(12, Math.min(44, 10 + (ch.count / 200) * 66));
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(startX, upstreamMidY - 26);
+          ctx.bezierCurveTo(gateX - 18, upstreamMidY - 22, gateX + 28, ch.y - bandH / 2, endX, ch.y - bandH / 2);
+          ctx.lineTo(endX, ch.y + bandH / 2);
+          ctx.bezierCurveTo(gateX + 28, ch.y + bandH / 2, gateX - 18, upstreamMidY + 22, startX, upstreamMidY + 26);
+          ctx.closePath();
+          ctx.fillStyle = ch.color;
+          ctx.globalAlpha = isSpot ? 0.14 : 0.03;
+          ctx.fill();
+          ctx.restore();
+
+          const bx = endX + 8, bh = 44, by = ch.y - bh / 2;
+          if (step === 4) {
+            clickRegions.push({
+              x: bx, y: by, w: badgeW, h: bh, cursor: 'pointer',
+              onClick: () => { state.dx.spotlight = state.dx.spotlight === ch.key ? 'all' : ch.key; renderControls(); }
+            });
+          }
+
+          ctx.save();
+          ctx.globalAlpha = isSpot ? 1 : 0.35;
+          roundRectPath(bx, by, badgeW, bh, 10);
+          ctx.fillStyle = P.cardBg; ctx.fill();
+          ctx.strokeStyle = state.dx.spotlight === ch.key ? ch.color : P.cardBorder;
+          ctx.lineWidth = state.dx.spotlight === ch.key ? 2 : 1; ctx.stroke();
+
+          ctx.fillStyle = ch.color;
+          ctx.beginPath(); ctx.arc(bx + 12, by + 15, 4, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = P.text; ctx.font = `700 12px ${FONT_MONO}`;
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(`${ch.key} · ${ch.count}`, bx + 22, by + 15);
+
+          ctx.fillStyle = P.textMuted; ctx.font = `400 10.5px ${FONT_SANS}`;
+          ctx.fillText(ch.label, bx + 12, by + 32);
+          ctx.restore();
+        }
+
+        const brX = endX + 8 + badgeW + 8;
+        function drawGroupBracket(y1, y2, title, statLine, ratioLine, color) {
+          const midY = (y1 + y2) / 2;
+          ctx.save();
+          ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(brX, y1); ctx.lineTo(brX + 8, y1);
+          ctx.lineTo(brX + 8, y2); ctx.lineTo(brX, y2); ctx.stroke();
+
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = P.textMuted; ctx.font = `600 9.5px ${FONT_MONO}`;
+          ctx.fillText(title, brX + 14, midY - 14);
+          ctx.fillStyle = color; ctx.font = `700 11.5px ${FONT_MONO}`;
+          ctx.fillText(statLine, brX + 14, midY);
+          ctx.fillStyle = P.textMuted; ctx.font = `400 10px ${FONT_MONO}`;
+          ctx.fillText(ratioLine, brX + 14, midY + 14);
+          ctx.restore();
+        }
+
+        drawGroupBracket(chMap.TP.y - 10, chMap.FP.y + 10, `TESTED + (${metrics.testedPos})`, `PPV ${metrics.ppv}%`, `${metrics.TP}/${metrics.testedPos} true`, P.emerald);
+        drawGroupBracket(chMap.FN.y - 10, chMap.TN.y + 10, `TESTED − (${metrics.testedNeg})`, `NPV ${metrics.npv}%`, `${metrics.TN}/${metrics.testedNeg} true`, P.sky);
+
+        roundRectPath(gateX - 9, topY + 14, 18, flowH - 22, 9);
+        ctx.fillStyle = P.cardBg; ctx.fill();
+        ctx.strokeStyle = P.sky; ctx.lineWidth = 1.6; ctx.stroke();
+
+        let hovered = null, minHoverDist = 14;
+        const gateFrac = (gateX - startX) / (endX - startX);
+
+        for (const pt of state.dx.patients) {
+          pt.phase = (pt.phase + dt * pt.speed) % 1;
+          const t = pt.phase;
+          const ch = chMap[pt.outcome];
+          const isSpot = state.dx.spotlight === 'all' || state.dx.spotlight === pt.outcome;
+          const px = startX + t * (endX - startX);
+          const startY = upstreamMidY + pt.laneOffset * 24;
+          const endY = ch.y + pt.laneOffset * 9;
+
+          let py;
+          if (t < gateFrac - 0.08) py = startY;
+          else {
+            const u = Math.min(1, (t - (gateFrac - 0.08)) / 0.34);
+            py = startY + (endY - startY) * (u * u * (3 - 2 * u));
+          }
+          pt.x = px; pt.y = py;
+          drawPatientGlyph(px, py, pt.hasDisease, 3.6, isSpot ? 0.94 : 0.12, t > gateFrac ? ch.color : null);
+
+          if (step === 4 && isSpot) {
+            const d = Math.hypot(state.mouseX - px, state.mouseY - py);
+            if (d < minHoverDist) {
+              minHoverDist = d;
+              hovered = { x: px, y: py, title: `Patient #${pt.id} · ${ch.label}`, badge: pt.hasDisease ? 'Condition Present (Solid)' : 'Condition Absent (Hollow)', badgeColor: ch.color, detail: ch.note };
+            }
+          }
+        }
+
+        const summaryText = `PPV ${metrics.ppv}%  ·  NPV ${metrics.npv}%  ·  +LR ${metrics.lrPos.toFixed(1)}  ·  −LR ${metrics.lrNeg.toFixed(2)}`;
+        ctx.save();
+        ctx.font = `700 11.5px ${FONT_MONO}`;
+        const pw = ctx.measureText(summaryText).width + 24;
+        roundRectPath(gateX - pw / 2 + 40, 44, pw, 24, 999);
+        ctx.fillStyle = P.cardBg; ctx.fill();
+        ctx.strokeStyle = P.cardBorder; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = P.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(summaryText, gateX + 40, 56);
+        ctx.restore();
+
+        state.hoveredInfo = hovered;
+      }
+
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const targetOffset = (state.step === 4 && state.drawerOpen && W > 820) ? 348 : 0;
+        state.drawerOffsetPx += (targetOffset - state.drawerOffsetPx) * Math.min(1, dt * 10);
+
+        ctx.clearRect(0, 0, W, H);
+        if (state.world === 'pico') drawPicoWorld(now, dt);
+        else if (state.world === 'bias') drawBiasWorld(now, dt);
+        else drawDxWorld(now, dt);
+
+        if (state.step === 4 && state.hoveredInfo) {
+          const h = state.hoveredInfo;
+          tooltipEl.style.left = `${Math.max(120, Math.min(W - 120, h.x))}px`;
+          tooltipEl.style.top = `${Math.max(70, h.y)}px`;
+          tooltipEl.innerHTML = `
+            <div style="font-weight:700;color:#fff;">${h.title}</div>
+            <div class="mono" style="font-size:11px;font-weight:600;margin-top:2px;color:${h.badgeColor};">${h.badge}</div>
+            <div style="font-size:11px;margin-top:2px;color:var(--drawer-muted);">${h.detail}</div>
+          `;
+          tooltipEl.classList.add('visible');
+        } else {
+          tooltipEl.classList.remove('visible');
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        state.mouseX = e.clientX - rect.left;
+        state.mouseY = e.clientY - rect.top;
+        let overClickable = false;
+        for (const r of clickRegions) {
+          if (state.mouseX >= r.x && state.mouseX <= r.x + r.w && state.mouseY >= r.y && state.mouseY <= r.y + r.h) {
+            overClickable = true; break;
+          }
+        }
+        canvas.style.cursor = overClickable ? 'pointer' : 'default';
+      });
+
+      canvas.addEventListener('mouseleave', () => { state.mouseX = -999; state.mouseY = -999; state.hoveredInfo = null; });
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        for (const r of clickRegions) {
+          if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { r.onClick(); break; }
+        }
+      });
+
+      const topbarLabTitle = document.getElementById('topbarLabTitle');
+      const storyBar = document.getElementById('storyBar');
+      const drawerWrap = document.getElementById('drawerWrap');
+      const drawerPullTab = document.getElementById('drawerPullTab');
+      const pullTabChevron = document.getElementById('pullTabChevron');
+      const replayIntroBtn = document.getElementById('replayIntroBtn');
+      const controlsHost = document.getElementById('controlsHost');
+      const drawerFooter = document.getElementById('drawerFooter');
+      const stepLabelEl = document.getElementById('stepLabel');
+      const stepTitleEl = document.getElementById('stepTitle');
+      const stepBodyEl = document.getElementById('stepBody');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const skipIntroBtn = document.getElementById('skipIntroBtn');
+      const stepDots = Array.from(document.querySelectorAll('#stepDots .step-dot'));
+
+      function syncDrawerDOM() {
+        const inSandbox = state.step === 4;
+        drawerWrap.classList.toggle('hide-pulltab', !inSandbox);
+        drawerWrap.classList.toggle('drawer-open', inSandbox && state.drawerOpen);
+        pullTabChevron.textContent = state.drawerOpen ? '›' : '‹';
+      }
+
+      function syncStepUI() {
+        topbarLabTitle.textContent = LAB_TITLES[state.world];
+        const story = STORIES[state.world][state.step - 1];
+        stepLabelEl.textContent = story.label;
+        stepTitleEl.textContent = story.title;
+        stepBodyEl.textContent = story.body;
+
+        stepDots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === state.step - 1);
+          dot.classList.toggle('done', idx < state.step - 1);
+        });
+
+        prevStepBtn.classList.toggle('hidden', state.step === 1);
+        nextStepBtn.textContent = state.step === 3 ? 'Open Lab Controls →' : 'Next →';
+
+        const inSandbox = state.step === 4;
+        storyBar.classList.toggle('hidden-bar', inSandbox);
+        replayIntroBtn.classList.toggle('hidden', !inSandbox);
+        if (inSandbox) { state.drawerOpen = true; renderControls(); }
+        else { state.drawerOpen = false; }
+        syncDrawerDOM();
+      }
+
+      function setStep(next) {
+        state.step = Math.max(1, Math.min(4, next));
+        state.stepEnteredAt = performance.now();
+        if (state.world === 'pico' && (state.step === 3 || state.step === 4)) restartPicoCascade();
+        if (state.world === 'bias' && state.step === 2) { state.bias.currentTrueLevel = 0; state.bias.waveEnergy = 4.5; }
+        if (state.world === 'bias' && state.step === 3) { state.bias.safeguards = { blinding: false, concealment: false, itt: false }; state.bias.waveEnergy = 6.0; }
+        syncStepUI();
+      }
+
+      function renderControls() {
+        if (state.world === 'pico') {
+          const { counts } = evaluatePico();
+          const f = state.pico.filters;
+          controlsHost.innerHTML = `
+            <div>
+              <div class="ctrl-eyebrow mono" style="color:var(--accent-indigo);">PICO Search &amp; Screening</div>
+              <p class="ctrl-desc">Toggle criteria to re-run the finite 12,400-study search and watch the Evidence Pool grow or shrink.</p>
+            </div>
+            <div class="ctrl-list">
+              ${[
+                ['P', 'Population · Adults with Knee OA', '#818cf8'],
+                ['I', 'Intervention · Supervised Strength', '#38bdf8'],
+                ['C', 'Comparison · Usual Care or Sham', '#2dd4bf'],
+                ['O', 'Outcome · LEFS / WOMAC Function', '#10b981']
+              ].map(([k, label, color]) => `
+                <button type="button" data-pico="${k}" class="ctrl-toggle" style="background:${f[k] ? 'rgba(255,255,255,0.06)' : 'transparent'};border:1px solid ${f[k] ? color : 'var(--drawer-border)'};">
+                  <span>${label}</span>
+                  <span class="mono" style="font-weight:700;color:${f[k] ? color : 'var(--drawer-muted)'};">${f[k] ? 'ON' : 'OFF'}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div>
+              <div class="ctrl-row" style="margin-bottom:6px;">
+                <span style="font-weight:600;">Search Specificity</span>
+                <span style="font-size:10.5px;color:var(--drawer-muted);">MeSH &amp; inclusion tightness</span>
+              </div>
+              <div class="ctrl-grid-3">
+                ${['broad', 'balanced', 'strict'].map((mode) => `
+                  <button type="button" data-strict="${mode}" class="ctrl-chip" style="background:${state.pico.strictness === mode ? 'var(--und-green-dark)' : 'transparent'};color:${state.pico.strictness === mode ? '#fff' : 'var(--drawer-muted)'};border:1px solid ${state.pico.strictness === mode ? 'var(--und-green-dark)' : 'var(--drawer-border)'};">
+                    ${mode}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="ctrl-summary ctrl-row">
+              <div>
+                <div class="mono" style="font-size:10px;text-transform:uppercase;color:var(--drawer-muted);">Surviving Evidence</div>
+                <div class="mono" style="font-size:19px;font-weight:700;color:var(--accent-emerald);margin-top:2px;">~${counts.afterO.toLocaleString()} studies</div>
+                <div style="font-size:11px;color:var(--drawer-muted);">from 12,400 PubMed records</div>
+              </div>
+              <button id="rerunPicoBtn" type="button" class="ctrl-chip" style="padding:7px 10px;background:rgba(16,185,129,0.16);color:var(--accent-emerald);border:1px solid rgba(16,185,129,0.4);">
+                ↺ Re-run
+              </button>
+            </div>
+          `;
+          drawerFooter.innerHTML = `<strong style="color:#fff;">Tip:</strong> Click any P, I, C, or O card directly on the funnel to toggle it, or use the pull-tab to collapse this drawer.`;
+
+          controlsHost.querySelectorAll('[data-pico]').forEach((btn) => {
+            btn.addEventListener('click', () => { state.pico.filters[btn.getAttribute('data-pico')] = !state.pico.filters[btn.getAttribute('data-pico')]; restartPicoCascade(); renderControls(); });
+          });
+          controlsHost.querySelectorAll('[data-strict]').forEach((btn) => {
+            btn.addEventListener('click', () => { state.pico.strictness = btn.getAttribute('data-strict'); restartPicoCascade(); renderControls(); });
+          });
+          const rerunBtn = document.getElementById('rerunPicoBtn');
+          if (rerunBtn) rerunBtn.addEventListener('click', () => restartPicoCascade());
+        } else if (state.world === 'bias') {
+          const m = evaluateBias();
+          const s = state.bias.safeguards;
+          controlsHost.innerHTML = `
+            <div>
+              <div class="ctrl-eyebrow mono" style="color:var(--accent-sky);">PEDro Trial Rigor Checklist</div>
+              <p class="ctrl-desc">Simulate a rigorous trial to strip away <em>illustrative</em> bias inflation and see the honest LEFS gain.</p>
+            </div>
+            <div class="ctrl-list">
+              ${Object.entries(BIAS_WEIGHTS).map(([k, info]) => `
+                <button type="button" data-bias="${k}" class="ctrl-toggle" style="background:${s[k] ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)'};border:1px solid ${s[k] ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
+                  <div>
+                    <div style="font-weight:700;color:#fff;">${info.safeguard}</div>
+                    <div style="font-size:10.5px;margin-top:2px;color:var(--drawer-muted);line-height:1.35;">${info.plain}</div>
+                    <div class="mono" style="font-size:10px;margin-top:3px;font-weight:600;color:${s[k] ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">${s[k] ? 'Bias removed (0.0 pts)' : `Illustrative inflation: +${info.pts.toFixed(1)} pts`}</div>
+                  </div>
+                  <span class="mono" style="font-size:10px;font-weight:700;color:${s[k] ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">${s[k] ? 'SECURE' : 'BIASED'}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div>
+              <div class="ctrl-row" style="margin-bottom:4px;">
+                <span>True LEFS Improvement</span>
+                <span class="mono" style="font-weight:700;color:var(--accent-emerald);">+${state.bias.trueEffect.toFixed(1)} pts</span>
+              </div>
+              <input id="trueEffectRange" type="range" min="2" max="11" step="0.5" value="${state.bias.trueEffect}" />
+              <div class="ctrl-row mono" style="font-size:10px;color:var(--drawer-muted);margin-top:2px;">
+                <span>+2.0 pts</span><span style="color:var(--accent-amber);">LEFS MCID = +9.0</span><span>+11.0 pts</span>
+              </div>
+            </div>
+            <div class="ctrl-summary" style="display:flex;flex-direction:column;gap:5px;">
+              <div class="ctrl-row"><span style="color:var(--drawer-muted);">True LEFS Effect</span><span class="mono" style="font-weight:600;">+${m.trueEffect.toFixed(1)} pts</span></div>
+              <div class="ctrl-row"><span style="color:var(--drawer-muted);">Illustrative Bias Inflation</span><span class="mono" style="font-weight:600;color:${m.totalBias > 0 ? 'var(--accent-rose)' : 'var(--accent-emerald)'};">+${m.totalBias.toFixed(1)} pts</span></div>
+              <div class="ctrl-row" style="padding-top:6px;border-top:1px solid var(--drawer-border);font-size:13.5px;font-weight:700;"><span>Reported Outcome</span><span class="mono" style="color:${m.mirage ? 'var(--accent-rose)' : 'var(--accent-emerald)'};">+${m.reported.toFixed(1)} pts</span></div>
+            </div>
+          `;
+          drawerFooter.innerHTML = `<strong style="color:#fff;">Tip:</strong> Click any crimson bias band directly inside the water basin to strip it away, or collapse this drawer for a full-screen view.`;
+
+          controlsHost.querySelectorAll('[data-bias]').forEach((btn) => {
+            btn.addEventListener('click', () => { const k = btn.getAttribute('data-bias'); state.bias.safeguards[k] = !state.bias.safeguards[k]; state.bias.waveEnergy = 6.2; renderControls(); });
+          });
+          const range = document.getElementById('trueEffectRange');
+          if (range) range.addEventListener('input', (e) => { state.bias.trueEffect = parseFloat(e.target.value); renderControls(); });
+        } else {
+          const m = evaluateDx();
+          controlsHost.innerHTML = `
+            <div>
+              <div class="ctrl-eyebrow mono" style="color:var(--accent-emerald);">Clinic &amp; Test Parameters</div>
+              <p class="ctrl-desc">Drag Prevalence to see PPV/NPV swing while +LR and −LR stay steady.</p>
+            </div>
+            <div class="ctrl-list" style="gap:10px;">
+              <div>
+                <div class="ctrl-row" style="margin-bottom:3px;"><span>Clinic Prevalence</span><span class="mono" style="font-weight:700;">${state.dx.prevalence}% (${m.diseased}/200)</span></div>
+                <input id="dxPrev" type="range" min="5" max="75" step="5" value="${state.dx.prevalence}" />
+              </div>
+              <div>
+                <div class="ctrl-row"><span>Sensitivity (SnNout)</span><span class="mono" style="font-weight:700;">${state.dx.sensitivity}%</span></div>
+                <div style="font-size:10px;color:var(--drawer-muted);margin-bottom:3px;">High Sensitivity rules OUT when negative</div>
+                <input id="dxSens" type="range" min="50" max="98" step="2" value="${state.dx.sensitivity}" />
+              </div>
+              <div>
+                <div class="ctrl-row"><span>Specificity (SpPin)</span><span class="mono" style="font-weight:700;">${state.dx.specificity}%</span></div>
+                <div style="font-size:10px;color:var(--drawer-muted);margin-bottom:3px;">High Specificity rules IN when positive</div>
+                <input id="dxSpec" type="range" min="50" max="98" step="2" value="${state.dx.specificity}" />
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Spotlight Channel</div>
+              <div class="ctrl-grid-5">
+                ${['all', 'TP', 'FP', 'FN', 'TN'].map((k) => `
+                  <button type="button" data-spot="${k}" class="ctrl-chip mono" style="text-transform:uppercase;background:${state.dx.spotlight === k ? 'var(--und-green-dark)' : 'transparent'};color:${state.dx.spotlight === k ? '#fff' : 'var(--drawer-muted)'};border:1px solid ${state.dx.spotlight === k ? 'var(--und-green-dark)' : 'var(--drawer-border)'};">
+                    ${k}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="ctrl-grid-2">
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">PPV (POSITIVE PRED.)</div><div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-emerald);margin-top:2px;">${m.ppv}%</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">NPV (NEGATIVE PRED.)</div><div class="mono" style="font-size:16px;font-weight:700;color:var(--accent-sky);margin-top:2px;">${m.npv}%</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">+LR (RULE IN)</div><div class="mono" style="font-size:14px;font-weight:700;margin-top:2px;">${m.lrPos.toFixed(1)}</div></div>
+              <div class="ctrl-metric-box"><div class="mono" style="font-size:9.5px;color:var(--drawer-muted);">−LR (RULE OUT)</div><div class="mono" style="font-size:14px;font-weight:700;margin-top:2px;">${m.lrNeg.toFixed(2)}</div></div>
+            </div>
+          `;
+          drawerFooter.innerHTML = `<strong style="color:#fff;">Tip:</strong> Click any outcome card (TP, FP, FN, TN) on the river to spotlight that group, or use the pull-tab to collapse this drawer.`;
+
+          document.getElementById('dxPrev').addEventListener('input', (e) => { state.dx.prevalence = parseInt(e.target.value, 10); renderControls(); });
+          document.getElementById('dxSens').addEventListener('input', (e) => { state.dx.sensitivity = parseInt(e.target.value, 10); renderControls(); });
+          document.getElementById('dxSpec').addEventListener('input', (e) => { state.dx.specificity = parseInt(e.target.value, 10); renderControls(); });
+          controlsHost.querySelectorAll('[data-spot]').forEach((btn) => {
+            btn.addEventListener('click', () => { state.dx.spotlight = btn.getAttribute('data-spot'); renderControls(); });
+          });
+        }
+      }
+
+      drawerPullTab.addEventListener('click', () => { state.drawerOpen = !state.drawerOpen; syncDrawerDOM(); });
+      prevStepBtn.addEventListener('click', () => setStep(state.step - 1));
+      nextStepBtn.addEventListener('click', () => setStep(state.step + 1));
+      skipIntroBtn.addEventListener('click', () => setStep(4));
+      replayIntroBtn.addEventListener('click', () => setStep(1));
+
+      document.querySelectorAll('.lab-tab').forEach((btn) => {
+        const isInitial = btn.getAttribute('data-world') === state.world;
+        btn.classList.toggle('active', isInitial);
+        btn.setAttribute('aria-selected', isInitial ? 'true' : 'false');
+        btn.addEventListener('click', () => {
+          const w = btn.getAttribute('data-world');
+          if (w === state.world) return;
+          state.world = w;
+          document.querySelectorAll('.lab-tab').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          setStep(1);
+        });
+      });
+
+      resizeCanvas();
+      syncStepUI();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
