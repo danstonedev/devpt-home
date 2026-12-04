@@ -167,6 +167,13 @@ test('zero-drift public export renders live titles on /ebp/ in the library page 
     assert.match(html, /Additional EBP labs/);
     assert.match(html, /Dynamic Future · Bayesian updating/);
     assert.match(html, /href="\/resources\/evidence-future-bayesian\/"/);
+    assert.match(html, /id="ebp-stage-prototype"/);
+    assert.match(html, /Prototype · Concept Preview/);
+    assert.match(html, /src="\/ebp-stage-prototype\.html"/);
+    const protoHtml = readFileSync(join(output, 'ebp-stage-prototype.html'), 'utf8');
+    assert.match(protoHtml, /PICO Literature Funnel/);
+    assert.match(protoHtml, /Trial Bias &amp; MCID/);
+    assert.match(protoHtml, /Diagnostic River/);
     // The module is filed inside the library: the sidebar on every shell page, the home quick start
     // and the topic page that shelves its labs all link to it.
     const topicHtml = readFileSync(join(output, 'topics/measurement-evidence/index.html'), 'utf8');
