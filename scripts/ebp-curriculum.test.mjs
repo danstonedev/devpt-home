@@ -167,10 +167,14 @@ test('zero-drift public export renders live titles on /ebp/ in the library page 
     assert.match(html, /Additional EBP labs/);
     assert.match(html, /Dynamic Future · Bayesian updating/);
     assert.match(html, /href="\/resources\/evidence-future-bayesian\/"/);
-    assert.match(html, /id="ebp-stage-prototype"/);
-    assert.match(html, /Prototype · Concept Preview/);
-    assert.match(html, /src="\/ebp-stage-prototype\.html"/);
+    // The prototype is a standard library row that links out, not an embedded frame with its own styling.
+    assert.match(html, /id="ebp-stage-prototype"[\s\S]*?data-ws-id="ebp-stage"[\s\S]*?href="\/ebp-stage-prototype\.html"/);
+    assert.doesNotMatch(html, /<iframe[^>]+ebp-stage-prototype|ebp-prototype-band/);
     const protoHtml = readFileSync(join(output, 'ebp-stage-prototype.html'), 'utf8');
+    assert.match(protoHtml, /<meta name="robots" content="noindex"/);
+    assert.doesNotMatch(protoHtml, /activity-rail|rail-item/, 'no placeholder app rail with dead Classes/Patients/Progress items');
+    assert.match(protoHtml, /Sample record #\$\{String\(i \+ 1\)\.padStart\(3, '0'\)\} \(fictional\)/);
+    for (const id of ['dxPrev', 'dxSens', 'dxSpec']) assert.match(protoHtml, new RegExp(`id="${id}" type="range" min="0" max="100"`));
     assert.match(protoHtml, /PICO Literature Funnel/);
     assert.match(protoHtml, /Trial Bias &amp; MCID/);
     assert.match(protoHtml, /Diagnostic River/);
