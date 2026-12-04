@@ -172,6 +172,7 @@ test('zero-drift public export renders live titles on /ebp/ in the library page 
     assert.doesNotMatch(html, /<iframe[^>]+ebp-stage-prototype|ebp-prototype-band/);
     const protoHtml = readFileSync(join(output, 'ebp-stage-prototype.html'), 'utf8');
     assert.match(protoHtml, /<meta name="robots" content="noindex"/);
+    assert.doesNotMatch(protoHtml, /activity-rail|rail-item/, 'no placeholder app rail with dead Classes/Patients/Progress items');
     assert.match(protoHtml, /Sample record #\$\{String\(i \+ 1\)\.padStart\(3, '0'\)\} \(fictional\)/);
     for (const id of ['dxPrev', 'dxSens', 'dxSpec']) assert.match(protoHtml, new RegExp(`id="${id}" type="range" min="0" max="100"`));
     assert.match(protoHtml, /PICO Literature Funnel/);
