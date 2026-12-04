@@ -21,7 +21,7 @@ export function libraryRenderer(root, catalog) {
     cancelAnimationFrame() {},
     localStorage: { getItem: () => null }, URL, URLSearchParams, Event, clearTimeout, setTimeout,
   });
-  for (const file of ['assets/navigation-state.js', 'library-routes.js', 'library-model.js', 'site-media.js', 'teaching-library.js']) new Script(readFileSync(join(root, file), 'utf8'), { filename: file }).runInContext(context, { timeout: 3000 });
+  for (const file of ['assets/navigation-state.js', 'library-routes.js', 'library-model.js', 'ebp-curriculum.js', 'site-media.js', 'teaching-library.js']) new Script(readFileSync(join(root, file), 'utf8'), { filename: file }).runInContext(context, { timeout: 3000 });
   if (!new Script('catalogValid').runInContext(context)) throw new Error('Published resource metadata failed website validation.');
   for (const item of catalog.activities) {
     const url = new URL(item.url);
