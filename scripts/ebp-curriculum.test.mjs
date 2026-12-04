@@ -173,6 +173,15 @@ test('zero-drift public export renders live titles on /ebp/ in the library page 
     const protoHtml = readFileSync(join(output, 'ebp-stage-prototype.html'), 'utf8');
     assert.match(protoHtml, /<meta name="robots" content="noindex"/);
     assert.doesNotMatch(protoHtml, /activity-rail|rail-item/, 'no placeholder app rail with dead Classes/Patients/Progress items');
+    // Accessibility: motion can be paused and starts paused for reduced motion, the tabs take arrow keys,
+    // the canvas has a live text description, and closed controls cannot take focus.
+    assert.match(protoHtml, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+    assert.match(protoHtml, /id="motionBtn"[^>]*aria-pressed=/);
+    assert.match(protoHtml, /e\.key === 'ArrowRight'[\s\S]*?e\.key === 'Home'/);
+    assert.match(protoHtml, /<canvas id="stageCanvas" role="img"[^>]*aria-describedby="stageSummary"/);
+    assert.match(protoHtml, /<p id="stageSummary" class="sr-only" aria-live="polite">/);
+    assert.match(protoHtml, /id="labControls"[^>]*\binert\b/);
+    assert.doesNotMatch(protoHtml, /#0b1222|rgba\(15, 23, 42/, 'stage uses the DevPT green-black, not the old navy slate');
     assert.match(protoHtml, /Sample record #\$\{String\(i \+ 1\)\.padStart\(3, '0'\)\} \(fictional\)/);
     for (const id of ['dxPrev', 'dxSens', 'dxSpec']) assert.match(protoHtml, new RegExp(`id="${id}" type="range" min="0" max="100"`));
     assert.match(protoHtml, /PICO Literature Funnel/);
