@@ -3,6 +3,21 @@
 This file holds the owner's instructions for every agent working in this
 repository.
 
+## Owner merge & deploy monitoring direction, 3 December 2026 (all repositories)
+
+Owner direction, 3 December 2026, applies to all repositories: every agent must
+monitor merges it performs and fix them if they fail to merge or deploy.
+
+- After merging a pull request to `main`, actively monitor the resulting merge
+  and production deploy workflow (`gh run watch` / `gh run view`, which cost
+  zero CI minutes) until it succeeds.
+- If a merge or deploy fails, immediately inspect the failed run's logs and
+  artifacts (free), reproduce and fix the root cause locally, verify the fix
+  locally, and open/merge the fix so `main` returns to green.
+- Follow the 2 December 2026 CI direction alongside this: never blindly re-run
+  a failed workflow to "unstick" it and never dispatch extra hosted CI on your
+  own initiative.
+
 ## Owner CI direction, 2 December 2026 (all repositories)
 
 Owner direction, 2 December 2026, applies to all repositories. It follows a
