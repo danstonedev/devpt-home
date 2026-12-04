@@ -184,7 +184,7 @@ function onNavigation(){canonicalizeAnatomyRoute();if(modal.open)closeDialog();c
 function metadata(){
   const {path}=route(),[requestedPage,id]=path.split('/');
   const page=({collections:'regions',lessons:'topics',about:'faculty',lesson:'saved',teach:'saved'})[requestedPage]||requestedPage;
-  const knownPage=['home','regions','topics','region','topic','section','activity','library','saved','products','faculty','contact'].includes(page);
+  const knownPage=['home','regions','topics','ebp','region','topic','section','activity','library','saved','products','faculty','contact'].includes(page);
   const routeAsset=page==='activity'?byId(id):null;
   const asset=routeAsset?shownAnatomyResource(routeAsset):null;
   const entry=page==='region'?regionById(id):page==='topic'?topicById(id):page==='section'?sectionById(id):null;
@@ -192,8 +192,9 @@ function metadata(){
   const missingItem=!knownPage||(['activity','region','topic','section'].includes(page)&&!asset&&!entry);
   const routePath=asset?'activity/'+asset.id:page+(id?'/'+id:'');
   const title=asset?asset.title+' · DevPT':entry?entry.label+' physical therapy resources · DevPT':
-    ({home:'Free Physical Therapy Reference Library | DevPT',regions:'Physical therapy resources by body region · DevPT',topics:'Physical therapy resources by topic · DevPT',library:'Search the reference library · DevPT',saved:'Saved resources · DevPT',products:'DevPT products',faculty:'Teaching with the reference library · DevPT',about:'Teaching with the reference library · DevPT',contact:'Contact · DevPT'})[page]||'Resource unavailable · DevPT';
+    ({home:'Free Physical Therapy Reference Library | DevPT',regions:'Physical therapy resources by body region · DevPT',topics:'Physical therapy resources by topic · DevPT',ebp:'DevPT Evidence-Based Practice Module · APTA EBP SIG · DevPT',library:'Search the reference library · DevPT',saved:'Saved resources · DevPT',products:'DevPT products',faculty:'Teaching with the reference library · DevPT',about:'Teaching with the reference library · DevPT',contact:'Contact · DevPT'})[page]||'Resource unavailable · DevPT';
   const description=(asset?asset.desc+' '+asset.outcome:entry?`Free interactive ${entry.label.toLowerCase()} resources for physical therapy education. Browse anatomy, examination and movement resources from simLAB.`:
+    page==='ebp'?'Free, zero-login interactive Evidence-Based Practice simulations mapped to the APTA Academy of Physical Therapy Research (EBP SIG) 5-step DPT Curriculum Guidelines (Ask, Acquire, Appraise, Apply, Assess) and CAPTE Standard 7D.':
     page==='products'?'Explore simLAB, EMRs and 3Dpain.app, the DevPT product lines for clinical simulation, documentation and symptom mapping.':
     page==='faculty'||page==='about'?'Use free interactive physical therapy resources in your teaching. Browse by body region and topic, save resources and share a collection without an account.':
     page==='contact'?'Contact DevPT about the reference library, teaching resources and product demonstrations.':
@@ -1135,6 +1136,114 @@ function productPage(){return `<main class="main wrap products-page" id="main" t
 
 function contact(){return `<main class="main wrap" id="main" tabindex="-1"><section class="contact-card" id="contact"><span class="icon-box">${icon('comment')}</span><h1>Let's talk.</h1><p>Courses, classrooms, and what comes next.</p><a class="button" data-inquiry href="mailto:daniel.j.stone@und.edu?subject=DevPT%20product%20walkthrough&body=Institution%20or%20organization%3A%0AInterested%20in%3A%0AWhat%20you%27d%20like%20to%20explore%3A%0A">Request a walkthrough ${icon('arrow')}</a><a class="contact-email" href="mailto:daniel.j.stone@und.edu">daniel.j.stone@und.edu</a></section>${productStrip()}</main>`;}
 function faculty(){return `<main class="main wrap" id="main" tabindex="-1"><div class="page-band"><div class="page-head"><h1>For faculty</h1><span class="tag">No account needed</span></div></div><div class="guide-grid compact-guide">${[['layers','Find','Pick a region or topic.'],['play','Explore','Open any resource.'],['share','Share','A region, topic or saved list. One link.']].map(([symbol,title,copy])=>`<article class="guide-card"><span class="icon-box">${icon(symbol)}</span><h2>${title}</h2><p>${copy}</p></article>`).join('')}</div><div class="actions" style="margin-top:24px"><a href="#/topics" class="button">Explore topics ${icon('arrow')}</a><a href="#/saved" class="button secondary">Saved resources ${icon('layers')}</a></div></main>`;}
+function ebpCard(asset,badge){
+  return `<article class="ebp-card" data-ebp-lab="${esc(asset.id)}">
+    <div class="ebp-card-top">
+      <span class="ebp-card-badge">${esc(badge)}</span>
+      ${asset.level?`<span class="ebp-card-level">${esc(asset.level)}</span>`:''}
+    </div>
+    <h3 class="ebp-card-title"><a href="#/activity/${esc(asset.id)}">${esc(asset.title)}</a></h3>
+    <p class="ebp-card-desc">${esc(asset.desc)}</p>
+    <p class="ebp-card-outcome"><span class="ebp-outcome-label">Learning outcome</span> ${esc(asset.outcome)}</p>
+    <div class="ebp-card-actions">
+      <a class="button small ebp-launch" href="#/activity/${esc(asset.id)}">Launch Lab ${icon('arrow')}</a>
+      <button type="button" class="button secondary small ebp-copy" data-ebp-copy="${esc(asset.id)}" aria-label="Copy classroom link for ${esc(asset.title)}">${icon('link')} <span>Copy classroom link</span></button>
+    </div>
+  </article>`;
+}
+function ebpModule(){
+  const curriculum=window.DEVPT_EBP_CURRICULUM;
+  const plan=curriculum?curriculum.buildCurriculum(LISTED):{totalCount:0,steps:[],additional:{id:'additional',label:'Additional EBP labs',subtitle:'',items:[],count:0}};
+  const countLabel=n=>`${n} ${n===1?'lab':'labs'}`;
+  const pills=[
+    `<button type="button" class="ebp-pill active" data-ebp-filter="all" aria-pressed="true"><span>All ${plan.totalCount} Labs</span></button>`,
+    ...plan.steps.map(step=>`<button type="button" class="ebp-pill" data-ebp-filter="${esc(step.id)}" aria-pressed="false"><span>Step ${step.step} · ${esc(step.label)}</span><span class="ebp-pill-count">${step.count}</span></button>`),
+    ...(plan.additional.count?[`<button type="button" class="ebp-pill" data-ebp-filter="additional" aria-pressed="false"><span>${esc(plan.additional.label)}</span><span class="ebp-pill-count">${plan.additional.count}</span></button>`]:[]),
+  ].join('');
+  const stepHtml=plan.steps.map(step=>{
+    let body='';
+    if(!step.count){
+      body=`<p class="ebp-step-empty">Evidence Labs mapped to Step ${step.step} (${esc(step.label)}) appear here automatically as they are published in the live DevPT catalog.</p>`;
+    }else if(step.groups){
+      body=step.groups.filter(group=>group.count).map(group=>`<div class="ebp-subgroup" data-ebp-group="${esc(group.id)}">
+        <div class="ebp-subgroup-head"><h3>${esc(group.label)}</h3><span class="ebp-subgroup-count">${countLabel(group.count)}</span></div>
+        <div class="ebp-card-grid">${group.items.map(asset=>ebpCard(asset,`Step ${step.step} · ${group.label}`)).join('')}</div>
+      </div>`).join('');
+    }else{
+      body=`<div class="ebp-card-grid">${step.items.map(asset=>ebpCard(asset,`Step ${step.step} · ${step.label}`)).join('')}</div>`;
+    }
+    return `<section class="ebp-step-section" id="ebp-step-${esc(step.id)}" data-ebp-step="${esc(step.id)}" aria-labelledby="ebp-heading-${esc(step.id)}">
+      <header class="ebp-step-head">
+        <div class="ebp-step-title-row">
+          <span class="ebp-step-num">Step ${step.step}</span>
+          <h2 id="ebp-heading-${esc(step.id)}">${esc(step.label)}</h2>
+          <span class="tag">${esc(step.capte)}</span>
+          <span class="ebp-step-count">${countLabel(step.count)}</span>
+        </div>
+        <p class="ebp-step-sub">${esc(step.subtitle)}</p>
+      </header>
+      ${body}
+    </section>`;
+  }).join('');
+  const additionalHtml=plan.additional.count?`<section class="ebp-step-section" id="ebp-step-additional" data-ebp-step="additional" aria-labelledby="ebp-heading-additional">
+    <header class="ebp-step-head">
+      <div class="ebp-step-title-row">
+        <span class="ebp-step-num ebp-step-num-alt">New</span>
+        <h2 id="ebp-heading-additional">${esc(plan.additional.label)}</h2>
+        <span class="ebp-step-count">${countLabel(plan.additional.count)}</span>
+      </div>
+      <p class="ebp-step-sub">${esc(plan.additional.subtitle)}</p>
+    </header>
+    <div class="ebp-card-grid">${plan.additional.items.map(asset=>ebpCard(asset,'Additional EBP lab')).join('')}</div>
+  </section>`:'';
+  const shelfHref=topicById('measurement-evidence')?'#/topic/measurement-evidence':'#/topics';
+  return `<main class="main wrap ebp-page" id="main" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#/home">Reference library</a>${icon('chevron')}<a href="${shelfHref}">Measurement &amp; evidence</a>${icon('chevron')}<span aria-current="page">EBP Module</span></nav>
+    <section class="ebp-hero" aria-labelledby="ebp-hero-title">
+      <div class="ebp-hero-copy">
+        <p class="eyebrow">APTA Academy of Physical Therapy Research · EBP SIG</p>
+        <h1 id="ebp-hero-title">DevPT Evidence-Based Practice Module</h1>
+        <p class="ebp-hero-lead">${plan.totalCount} free, zero-login interactive simulations mapped to the <strong>APTA EBP SIG DPT Curriculum Guidelines</strong> (Ask → Acquire → Appraise → Apply → Assess) and <strong>CAPTE Standard 7D</strong>.</p>
+        <div class="ebp-hero-badges" aria-label="Module highlights">
+          <span class="tag">5-Step EBP Sequence</span>
+          <span class="tag">CAPTE 7D9 · 7D11 · 7D22 · 7D31</span>
+          <span class="tag">Zero login · No student data</span>
+        </div>
+      </div>
+      <div class="ebp-hero-actions">
+        <a href="${shelfHref}" class="button">Browse Measurement &amp; Evidence shelf ${icon('arrow')}</a>
+        <button type="button" class="button secondary" data-ebp-copy-module>${icon('link')} Copy module link</button>
+      </div>
+    </section>
+    <nav class="ebp-filter-bar" aria-label="Filter labs by APTA 5-step sequence">
+      <div class="ebp-pills" role="group" aria-label="APTA EBP 5-step filter">${pills}</div>
+    </nav>
+    <div class="ebp-steps" data-ebp-steps>${stepHtml}${additionalHtml}</div>
+    <section class="ebp-faculty-strip" aria-labelledby="ebp-faculty-heading">
+      <header class="ebp-faculty-head">
+        <p class="eyebrow">Faculty quick-start</p>
+        <h2 id="ebp-faculty-heading">Ready for DPT &amp; PTA coursework</h2>
+      </header>
+      <div class="ebp-faculty-grid">
+        <article class="ebp-faculty-card">
+          <span class="icon-box">${icon('calendar')}</span>
+          <h3>Suggested 1-semester sequence</h3>
+          <p><strong>Weeks 1–2:</strong> Ask &amp; Acquire (clinical questions, study designs). <strong>Weeks 3–9:</strong> Appraise (measurement quality, distributions, hypothesis testing, bias &amp; meta-analysis). <strong>Weeks 10–13:</strong> Apply (diagnostic accuracy, test clusters, treatment effects). <strong>Weeks 14–15:</strong> Assess (MDC, MCID &amp; meaningful change).</p>
+        </article>
+        <article class="ebp-faculty-card">
+          <span class="icon-box">${icon('info')}</span>
+          <h3>Zero-login &amp; privacy-first</h3>
+          <p>Students open any lab directly in the browser with no account, no paywall, and no student data stored. Use <em>Copy classroom link</em> on any card to paste straight into Canvas, Blackboard, or a syllabus.</p>
+        </article>
+        <article class="ebp-faculty-card">
+          <span class="icon-box">${icon('book')}</span>
+          <h3>Open educational scope</h3>
+          <p>Every lab title, learning outcome, and player link synchronizes live from the DevPT Reference Library. Aligned to the APTA Academy of Physical Therapy Research (EBP SIG) DPT Curriculum Guidelines and CAPTE Standard 7D.</p>
+        </article>
+      </div>
+    </section>
+  </main>`;
+}
 function missing(title='Resource unavailable',copy='Choose a resource from the current library.'){return `<main class="main wrap" id="main" tabindex="-1"><div class="empty"><h1>${esc(title)}</h1><p>${esc(copy)}</p><a href="#/library" class="button">Search the library ${icon('arrow')}</a></div></main>`;}
 function catalogUnavailable(){if(window.DEVPT_CATALOG_STATE==='loading')return `<main class="main wrap" id="main" tabindex="-1"><div class="empty" role="status"><h1>Loading resources…</h1></div>${productStrip()}</main>`;return `<main class="main wrap" id="main" tabindex="-1"><div class="empty" role="alert"><span class="icon-box" style="margin:0 auto 18px">${icon('info')}</span><h1>Library unavailable</h1><p>The source teaching catalog could not be loaded.</p><button class="button secondary" data-reload-catalog>Reload</button></div>${productStrip()}</main>`;}
 // A background catalog refresh updates metadata without replacing an active game
@@ -1234,6 +1343,7 @@ function render({focus=false}={}){
   else if(!catalogValid)content=page==='home'&&window.DEVPT_CATALOG_STATE==='loading'?home(true):catalogUnavailable();
   else if(page==='regions'||page==='collections')content=indexPage('region');
   else if(page==='topics'||page==='lessons')content=indexPage('topic');
+  else if(page==='ebp')content=ebpModule();
   else if(page==='section')content=sectionById(id)?shelvedIndex(sectionById(id)):missing('Section unavailable','Choose a topic from the library.');
   else if(page==='region'||page==='topic'){
     const only=LIBRARY.filter({[page]:id});
@@ -1304,7 +1414,7 @@ function paintShare(url,asset,view){const input=document.querySelector('#share-u
 function shareDialog(title,url,{asset=null,view=true}={}){sharing={resource_id:asset?shownAnatomyResource(asset).id:undefined,share_type:'link'};const embeddable=!!asset&&!localReview&&asset.nativeAvailable!==false;openDialog(title,`<div class="modal-body share-body">${embeddable?`<div class="share-modes" role="radiogroup" aria-label="Share as"><label class="report-kind"><input type="radio" name="share-mode" value="link" checked><span>Link</span></label><label class="report-kind"><input type="radio" name="share-mode" value="embed"><span>Embed</span></label></div>`:''}<section data-share-panel="link"><div class="share-link"><div class="share-link-fields"><div class="copy-box"><input readonly id="share-url" value="${esc(url)}" aria-label="Resource share link"><button class="button small" data-copy-url>Copy link</button></div><p>Scan the code to open this on a phone or projector.</p>${localReview?'<p class="share-local-note">Local build · recipients need access to this site.</p>':''}</div><div class="share-qr" data-share-qr></div></div></section>${embeddable?`<section data-share-panel="embed" hidden><textarea readonly id="share-embed" rows="4" spellcheck="false" aria-label="Embed code">${esc(embedCode(asset,view))}</textarea><div class="share-embed-actions"><button class="button small" data-copy-embed>Copy embed code</button></div><p>Paste it into the HTML view of a Canvas page or a Blackboard content item. Some schools first ask their LMS administrator to allow <strong>lab.devpt.app</strong>.</p></section>`:''}</div>`);paintShare(url,embeddable?asset:null,view);}
 async function copy(value){try{await navigator.clipboard.writeText(value);notify('Copied');return true;}catch{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.top='-1000px';document.body.append(area);area.select();const okay=document.execCommand('copy');area.remove();notify(okay?'Copied':'Select and copy the link');return okay;}}
 function copyResourceLinks(ids){const entries=displayedCollection();copy(ids.map(id=>({asset:byId(id),view:entries.find(item=>item.id===id)?.view})).filter(item=>item.asset).map(({asset,view})=>asset.title+'\n'+localURL(resourceHash(asset,view))).join('\n\n'));}
-document.addEventListener('click',event=>{const button=event.target.closest('button,a,[data-sidebar-close]');if(!button)return;if(button.hasAttribute('data-sidebar-close')){const shell=document.querySelector('.emr-shell');if(shell){shell.classList.remove('sidebar-open');const bd=shell.querySelector('.sb-backdrop');if(bd)bd.hidden=true;document.querySelector('[data-menu]')?.setAttribute('aria-expanded','false');}return;}if(button.hasAttribute('data-ws-toggle')){const id=button.dataset.wsToggle,drawer=button.closest('.ws-entry')?.querySelector(`[data-ws-drawer="${id}"]`);if(drawer){const open=drawer.hidden;drawer.hidden=!open;button.setAttribute('aria-expanded',String(open));button.querySelector('.ws-chev')?.classList.toggle('open',open);}return;}if(button.hasAttribute('data-ref-mode')){refViewMode=button.dataset.refMode;render();return;}if(button.classList.contains('skip')){event.preventDefault();document.querySelector('#main')?.focus();document.querySelector('#main')?.scrollIntoView({block:'start'});}else if(button.classList.contains('native-direct')&&phoneScreen()&&document.querySelector('.native-player.native-active')){event.preventDefault();playerScreen(true,true);}else if(button.hasAttribute('data-reload-catalog'))location.reload();else if(button.hasAttribute('data-report'))reportDialog(button.dataset.report);else if(button.hasAttribute('data-copy-report')){const form=button.closest('[data-report-form]'),report=reportText(form,reportSubject(form.dataset.reportId));copy(`${report.title}\n\n${report.body}`);}else if(button.hasAttribute('data-menu')){const shell=document.querySelector('.emr-shell');if(shell){const open=shell.classList.toggle('sidebar-open');const bd=shell.querySelector('.sb-backdrop');if(bd)bd.hidden=!open;button.setAttribute('aria-expanded',String(open));}else{const open=document.querySelector('.topbar').classList.toggle('menu-open');button.setAttribute('aria-expanded',String(open));}}else if(button.hasAttribute('data-preview-info'))openDialog('Local build',`<div class="modal-body"><p>Development only. Public release review is pending. Resources stay connected to their original source applications.</p></div>`);else if(button.hasAttribute('data-player-screen'))playerScreen(!document.documentElement.classList.contains('player-fullscreen'),true);else if(button.hasAttribute('data-player-retry'))retryPlayer();else if(button.hasAttribute('data-launch-native'))launchNative(button.dataset.launchNative);else if(button.hasAttribute('data-add'))toggleResource(button.dataset.add,button.hasAttribute('data-save-view'));else if(button.hasAttribute('data-share-resource')){const asset=byId(button.dataset.shareResource);if(asset){const view=anatomyViewFromRoute(asset),caption=anatomyViewCaption(asset);shareDialog(caption||asset.title,view?localURL('/activity/'+asset.id+'?'+new URLSearchParams({view:view.resource,side:view.side,cohort:view.cohort,...(view.practice?{practice:view.practice}:{})})):localURL('/activity/'+asset.id),{asset,view:!!view});if(view)modal.querySelector('[data-share-panel="link"]').insertAdjacentHTML('beforeend',`<p class="share-view-note">This link opens the current demonstration. <button type="button" class="text-link" data-share-explorer="${asset.id}">Use explorer start link instead</button></p>`);}}else if(button.hasAttribute('data-share-explorer')){const input=document.querySelector('#share-url'),asset=byId(button.dataset.shareExplorer);if(input&&asset){paintShare(localURL('/activity/'+asset.id),asset,false);input.focus();input.select();}}else if(button.hasAttribute('data-share-route'))shareDialog(button.dataset.shareTitle,localURL('/'+button.dataset.shareRoute));else if(button.hasAttribute('data-jump')){const target=document.getElementById(button.dataset.jump);target?.scrollIntoView({block:'start'});const focusable=target?.querySelector('h2 a, h3 a');focusable?.focus({preventScroll:true});}else if(button.hasAttribute('data-show-more')){query.limit+=120;document.querySelector('#library-results').innerHTML=routeLinks(results());rememberNavigation();}else if(button.hasAttribute('data-collection-actions'))collectionActions();else if(button.hasAttribute('data-save-ids')){const entries=displayedCollection();for(const item of entries){const id=byId(item.id)?.id||item.id;if(!saved.includes(id))saved.push(id);if(item.view&&savedView(id,item.view))savedViews[id]=item.view;}persist();syncSelectionPresentation();closeDialog();track('resources_save',{resource_count:entries.length});notify('Resources saved');}else if(button.hasAttribute('data-share-saved'))shareCollection(button.dataset.shareSaved.split(','));else if(button.hasAttribute('data-copy-resources'))copyResourceLinks(button.dataset.copyResources.split(','));else if(button.hasAttribute('data-clear-saved')){saved=[];savedViews={};persist();closeDialog();render();notify('Saved resources cleared');}else if(button.hasAttribute('data-copy-url'))copy(document.querySelector('#share-url').value).then(okay=>{if(okay)track('resource_share',sharing||{share_type:'link'});});else if(button.hasAttribute('data-copy-embed'))copy(document.querySelector('#share-embed').value).then(okay=>{if(okay)track('resource_share',{...sharing,share_type:'embed'});});else if(button.hasAttribute('data-close-dialog'))closeDialog();else if(button.hasAttribute('data-home-tab')){homeTab=button.dataset.homeTab;document.querySelectorAll('[data-home-tab]').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.homeTab===homeTab)));const reg=document.getElementById('home-regions-panel'),top=document.getElementById('home-topics-panel');if(reg)reg.hidden=homeTab==='topics';if(top)top.hidden=homeTab==='regions';}else if(button.hasAttribute('data-clear-filters')){query={q:'',region:'',topic:'',format:'',scope:'',sort:'recommended',limit:120};updateSearchRoute();render();}});
+document.addEventListener('click',event=>{const button=event.target.closest('button,a,[data-sidebar-close]');if(!button)return;if(button.hasAttribute('data-ebp-filter')){const target=button.dataset.ebpFilter;const host=button.closest('.ebp-page');if(host){host.querySelectorAll('[data-ebp-filter]').forEach(pill=>{const active=pill.dataset.ebpFilter===target;pill.classList.toggle('active',active);pill.setAttribute('aria-pressed',String(active));});host.querySelectorAll('.ebp-step-section').forEach(section=>{section.hidden=target!=='all'&&section.dataset.ebpStep!==target;});}return;}if(button.hasAttribute('data-ebp-copy')){const id=button.dataset.ebpCopy,asset=byId(id);if(asset){copy(localURL('/activity/'+asset.id)).then(okay=>{if(okay){track('resource_share',{resource_id:asset.id,share_type:'link'});const label=button.querySelector('span');if(label){const prev=label.textContent;label.textContent='Copied';clearTimeout(button._ebpCopyTimer);button._ebpCopyTimer=setTimeout(()=>{label.textContent=prev;},1800);}}});}return;}if(button.hasAttribute('data-ebp-copy-module')){copy(localURL('/ebp')).then(okay=>{if(okay)track('resource_share',{share_type:'link'});});return;}if(button.hasAttribute('data-sidebar-close')){const shell=document.querySelector('.emr-shell');if(shell){shell.classList.remove('sidebar-open');const bd=shell.querySelector('.sb-backdrop');if(bd)bd.hidden=true;document.querySelector('[data-menu]')?.setAttribute('aria-expanded','false');}return;}if(button.hasAttribute('data-ws-toggle')){const id=button.dataset.wsToggle,drawer=button.closest('.ws-entry')?.querySelector(`[data-ws-drawer="${id}"]`);if(drawer){const open=drawer.hidden;drawer.hidden=!open;button.setAttribute('aria-expanded',String(open));button.querySelector('.ws-chev')?.classList.toggle('open',open);}return;}if(button.hasAttribute('data-ref-mode')){refViewMode=button.dataset.refMode;render();return;}if(button.classList.contains('skip')){event.preventDefault();document.querySelector('#main')?.focus();document.querySelector('#main')?.scrollIntoView({block:'start'});}else if(button.classList.contains('native-direct')&&phoneScreen()&&document.querySelector('.native-player.native-active')){event.preventDefault();playerScreen(true,true);}else if(button.hasAttribute('data-reload-catalog'))location.reload();else if(button.hasAttribute('data-report'))reportDialog(button.dataset.report);else if(button.hasAttribute('data-copy-report')){const form=button.closest('[data-report-form]'),report=reportText(form,reportSubject(form.dataset.reportId));copy(`${report.title}\n\n${report.body}`);}else if(button.hasAttribute('data-menu')){const shell=document.querySelector('.emr-shell');if(shell){const open=shell.classList.toggle('sidebar-open');const bd=shell.querySelector('.sb-backdrop');if(bd)bd.hidden=!open;button.setAttribute('aria-expanded',String(open));}else{const open=document.querySelector('.topbar').classList.toggle('menu-open');button.setAttribute('aria-expanded',String(open));}}else if(button.hasAttribute('data-preview-info'))openDialog('Local build',`<div class="modal-body"><p>Development only. Public release review is pending. Resources stay connected to their original source applications.</p></div>`);else if(button.hasAttribute('data-player-screen'))playerScreen(!document.documentElement.classList.contains('player-fullscreen'),true);else if(button.hasAttribute('data-player-retry'))retryPlayer();else if(button.hasAttribute('data-launch-native'))launchNative(button.dataset.launchNative);else if(button.hasAttribute('data-add'))toggleResource(button.dataset.add,button.hasAttribute('data-save-view'));else if(button.hasAttribute('data-share-resource')){const asset=byId(button.dataset.shareResource);if(asset){const view=anatomyViewFromRoute(asset),caption=anatomyViewCaption(asset);shareDialog(caption||asset.title,view?localURL('/activity/'+asset.id+'?'+new URLSearchParams({view:view.resource,side:view.side,cohort:view.cohort,...(view.practice?{practice:view.practice}:{})})):localURL('/activity/'+asset.id),{asset,view:!!view});if(view)modal.querySelector('[data-share-panel="link"]').insertAdjacentHTML('beforeend',`<p class="share-view-note">This link opens the current demonstration. <button type="button" class="text-link" data-share-explorer="${asset.id}">Use explorer start link instead</button></p>`);}}else if(button.hasAttribute('data-share-explorer')){const input=document.querySelector('#share-url'),asset=byId(button.dataset.shareExplorer);if(input&&asset){paintShare(localURL('/activity/'+asset.id),asset,false);input.focus();input.select();}}else if(button.hasAttribute('data-share-route'))shareDialog(button.dataset.shareTitle,localURL('/'+button.dataset.shareRoute));else if(button.hasAttribute('data-jump')){const target=document.getElementById(button.dataset.jump);target?.scrollIntoView({block:'start'});const focusable=target?.querySelector('h2 a, h3 a');focusable?.focus({preventScroll:true});}else if(button.hasAttribute('data-show-more')){query.limit+=120;document.querySelector('#library-results').innerHTML=routeLinks(results());rememberNavigation();}else if(button.hasAttribute('data-collection-actions'))collectionActions();else if(button.hasAttribute('data-save-ids')){const entries=displayedCollection();for(const item of entries){const id=byId(item.id)?.id||item.id;if(!saved.includes(id))saved.push(id);if(item.view&&savedView(id,item.view))savedViews[id]=item.view;}persist();syncSelectionPresentation();closeDialog();track('resources_save',{resource_count:entries.length});notify('Resources saved');}else if(button.hasAttribute('data-share-saved'))shareCollection(button.dataset.shareSaved.split(','));else if(button.hasAttribute('data-copy-resources'))copyResourceLinks(button.dataset.copyResources.split(','));else if(button.hasAttribute('data-clear-saved')){saved=[];savedViews={};persist();closeDialog();render();notify('Saved resources cleared');}else if(button.hasAttribute('data-copy-url'))copy(document.querySelector('#share-url').value).then(okay=>{if(okay)track('resource_share',sharing||{share_type:'link'});});else if(button.hasAttribute('data-copy-embed'))copy(document.querySelector('#share-embed').value).then(okay=>{if(okay)track('resource_share',{...sharing,share_type:'embed'});});else if(button.hasAttribute('data-close-dialog'))closeDialog();else if(button.hasAttribute('data-home-tab')){homeTab=button.dataset.homeTab;document.querySelectorAll('[data-home-tab]').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.homeTab===homeTab)));const reg=document.getElementById('home-regions-panel'),top=document.getElementById('home-topics-panel');if(reg)reg.hidden=homeTab==='topics';if(top)top.hidden=homeTab==='regions';}else if(button.hasAttribute('data-clear-filters')){query={q:'',region:'',topic:'',format:'',scope:'',sort:'recommended',limit:120};updateSearchRoute();render();}});
 document.addEventListener('input',event=>{if(event.target.id==='library-search'){query.q=event.target.value;query.limit=120;document.querySelector('#library-results').innerHTML=routeLinks(results());updateSearchRoute();}else if(event.target.hasAttribute('data-filter-page')){filterPage(event.target);rememberNavigation();}});
 document.addEventListener('submit',event=>{const report=event.target.closest('[data-report-form]');if(report){event.preventDefault();const {title,body}=reportText(report,reportSubject(report.dataset.reportId));location.href=`mailto:${REPORT_TO}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;closeDialog();notify('Report ready in your email app');return;}const form=event.target.closest('[data-search-form]');if(!form)return;event.preventDefault();const q=String(new FormData(form).get('q')||'').trim();query={q,region:'',topic:'',format:'',scope:'',sort:'recommended',limit:120};go('library?q='+encodeURIComponent(q));track('library_search',{result_count:search({q}).length});});
 let switchFocus=false;

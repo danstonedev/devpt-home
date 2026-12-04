@@ -1,7 +1,7 @@
 /* Shared by the browser and the public-page exporter. */
 (function () {
   'use strict';
-  const sections = { home: '', regions: 'regions', topics: 'topics', library: 'search', saved: 'saved', products: 'products', contact: 'contact', faculty: 'faculty', about: 'faculty' };
+  const sections = { home: '', regions: 'regions', topics: 'topics', ebp: 'ebp', library: 'search', saved: 'saved', products: 'products', contact: 'contact', faculty: 'faculty', about: 'faculty' };
   const families = { region: 'regions', topic: 'topics', section: 'sections', activity: 'resources' };
   function href(route) {
     const [name, query = ''] = String(route).replace(/^#?\/?/, '').split('?');

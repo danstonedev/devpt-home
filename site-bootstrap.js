@@ -69,6 +69,7 @@
       void loadPublishedCatalog();
     }
     await script('/library-model.js');
+    await script('/ebp-curriculum.js');
     await script('/teaching-library.js');
     await script('/feature-workspaces.js');
   }

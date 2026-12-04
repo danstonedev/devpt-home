@@ -15,11 +15,11 @@
     '/resource-credits.html': 'information', '/sitemap.html': 'information',
   };
   const publicIndexTypes = {
-    '/': 'homepage', '/regions/': 'regions', '/topics/': 'topics', '/search/': 'library',
+    '/': 'homepage', '/regions/': 'regions', '/topics/': 'topics', '/ebp/': 'ebp', '/search/': 'library',
     '/saved/': 'saved', '/products/': 'products', '/faculty/': 'faculty', '/contact/': 'contact',
   };
   const pageGroups = {
-    homepage: 'library', resource: 'library', regions: 'library', topics: 'library', region: 'library',
+    homepage: 'library', resource: 'library', regions: 'library', topics: 'library', ebp: 'library', region: 'library',
     topic: 'library', section: 'library', library: 'library', saved: 'library', products: 'products',
     faculty: 'information', contact: 'information', product_overview: 'products', information: 'information',
   };

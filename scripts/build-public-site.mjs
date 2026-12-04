@@ -17,7 +17,7 @@ export function buildPublicSite({ catalog, catalogBody, output = resolve(root, '
   if (catalogBody !== undefined && (typeof catalogBody !== 'string' || !isDeepStrictEqual(JSON.parse(catalogBody), catalog))) throw new Error('Catalog snapshot bytes do not describe the catalog used for rendering.');
   const snapshot = catalogBody === undefined ? JSON.stringify(catalog, null, 2) + '\n' : catalogBody;
   const renderer = libraryRenderer(root, catalog);
-  const files = ['index.html','privacy.html','terms.html','accessibility.html','sitemap.html','resource-credits.html','apps.json','styles.css','emr-foundation.css','portfolio.css','native-showcase.css','product-walkthrough.css','app.js','walkthrough.js','product-walkthrough.js','portfolio.js','feature-workspaces.js','library-model.js','teaching-library.js','teaching-library.css','library-routes.js','site-analytics.js','site-bootstrap.js','site-media.js','site-fonts.css','staticwebapp.config.json','favicon.ico','robots.txt'];
+  const files = ['index.html','privacy.html','terms.html','accessibility.html','sitemap.html','resource-credits.html','apps.json','styles.css','emr-foundation.css','portfolio.css','native-showcase.css','product-walkthrough.css','app.js','walkthrough.js','product-walkthrough.js','portfolio.js','feature-workspaces.js','library-model.js','ebp-curriculum.js','teaching-library.js','teaching-library.css','library-routes.js','site-analytics.js','site-bootstrap.js','site-media.js','site-fonts.css','staticwebapp.config.json','favicon.ico','robots.txt'];
   rmSync(output, { recursive: true, force: true });
   mkdirSync(output, { recursive: true });
   writeFileSync(join(output, 'library-catalog.json'), snapshot);
@@ -32,7 +32,7 @@ export function buildPublicSite({ catalog, catalogBody, output = resolve(root, '
     if (!template.includes(required) || !existsSync(join(output, required.slice(1)))) throw new Error('Missing public entry dependency: ' + required);
   }
   if (/local-site-config\.js|local-site-fonts\.css/.test(template)) throw new Error('The public entry must not depend on local-only artifacts.');
-  const pages = ['/', '/regions/', '/topics/', '/products/', '/contact/', '/faculty/', '/search/', '/saved/',
+  const pages = ['/', '/regions/', '/topics/', '/ebp/', '/products/', '/contact/', '/faculty/', '/search/', '/saved/',
     ...renderer.regions.map(item => routes.href('region/' + item.id)),
     ...renderer.topics.map(item => routes.href('topic/' + item.id)),
     ...renderer.sections.map(item => routes.href('section/' + item.id)),
