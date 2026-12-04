@@ -124,7 +124,7 @@ test('unknown future measurement-evidence or evidence-kind items land in Additio
   );
 });
 
-test('zero-drift public export renders live titles/outcomes on /ebp/, includes future labs, and wires routes & sitemaps', () => {
+test('zero-drift public export renders live titles on /ebp/ in the library page layout, includes future labs, and wires routes & sitemaps', () => {
   assert.equal(routes.href('ebp'), '/ebp/');
   assert.equal(routes.fromPath('/ebp/'), 'ebp');
 
@@ -151,13 +151,18 @@ test('zero-drift public export renders live titles/outcomes on /ebp/, includes f
     const html = readFileSync(join(output, 'ebp/index.html'), 'utf8');
     assert.match(html, /<link rel="canonical" href="https:\/\/devpt\.app\/ebp\/"/);
     assert.match(html, /DevPT Evidence-Based Practice Module/);
-    assert.match(html, /All 25 Labs/);
+    assert.match(html, /25 resources · 5 steps/);
+    // Same shell and building blocks as the topic and region pages, so the module cannot drift from them.
+    assert.match(html, /class="emr-shell"/);
+    assert.match(html, /class="sb-item active" href="\/ebp\/" aria-current="page"/);
+    assert.match(html, /class="page-band"/);
+    assert.match(html, /data-filter-page/);
+    assert.match(html, /class="ref-jump"/);
+    assert.equal((html.match(/class="ref-section"/g) || []).length, 6);
+    assert.doesNotMatch(html, /ebp-(card|hero|pill)/);
     for (const id of ALL_24_IDS) {
       assert.ok(html.includes(`Dynamic Title · ${id}`), `missing live title for ${id}`);
-      assert.ok(html.includes(`Dynamic Desc · ${id}`), `missing live desc for ${id}`);
-      assert.ok(html.includes(`Dynamic Outcome · ${id}`), `missing live outcome for ${id}`);
       assert.ok(html.includes(`href="/resources/${id}/"`), `missing canonical launch href for ${id}`);
-      assert.ok(html.includes(`data-ebp-copy="${id}"`), `missing copy classroom link button for ${id}`);
     }
     assert.match(html, /Additional EBP labs/);
     assert.match(html, /Dynamic Future · Bayesian updating/);
@@ -169,6 +174,13 @@ test('zero-drift public export renders live titles/outcomes on /ebp/, includes f
     assert.match(protoHtml, /PICO Literature Funnel/);
     assert.match(protoHtml, /Trial Bias &amp; MCID/);
     assert.match(protoHtml, /Diagnostic River/);
+    // The module is filed inside the library: the sidebar on every shell page, the home quick start
+    // and the topic page that shelves its labs all link to it.
+    const topicHtml = readFileSync(join(output, 'topics/measurement-evidence/index.html'), 'utf8');
+    assert.match(topicHtml, /data-ws-id="ebp"[\s\S]*?href="\/ebp\/"/);
+    assert.match(topicHtml, /class="sb-item" href="\/ebp\/"/);
+    const homeHtml = readFileSync(join(output, 'index.html'), 'utf8');
+    assert.match(homeHtml, /class="quick-start"[\s\S]*?href="\/ebp\/"/);
     assert.match(readFileSync(join(output, 'sitemap.xml'), 'utf8'), /https:\/\/devpt\.app\/ebp\//);
     assert.match(readFileSync(join(output, 'sitemap.html'), 'utf8'), /href="\/ebp\/"/);
   } finally {
