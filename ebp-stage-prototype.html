@@ -17,15 +17,15 @@
       --und-green-dark: #00782f;
       --und-green-tint: rgba(0, 154, 68, 0.10);
 
-      --stage-bg-1: #0b1222;
-      --stage-bg-2: #121c33;
-      --drawer-bg: rgba(15, 23, 42, 0.94);
-      --drawer-elevated: rgba(30, 41, 59, 0.76);
-      --drawer-border: rgba(148, 163, 184, 0.22);
-      --drawer-text: #f1f5f9;
-      --drawer-muted: #94a3b8;
+      --stage-bg-1: #08110c;
+      --stage-bg-2: #13261b;
+      --drawer-bg: rgba(10, 20, 14, 0.94);
+      --drawer-elevated: rgba(24, 40, 30, 0.76);
+      --drawer-border: rgba(160, 182, 167, 0.22);
+      --drawer-text: #f1f5f2;
+      --drawer-muted: #a7b8ad;
 
-      --accent-emerald: #10b981;
+      --accent-emerald: #26be69;
       --accent-sky: #38bdf8;
       --accent-indigo: #818cf8;
       --accent-amber: #fbbf24;
@@ -52,6 +52,20 @@
     }
 
     .hidden { display: none !important; }
+
+    /* Screen-reader-only text: the live description of what the canvas shows. */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* A visible focus ring on every control, light or dark background. */
+    :focus-visible { outline: 2px solid var(--und-green); outline-offset: 2px; }
+    .overlay-drawer :focus-visible, .story-bar :focus-visible, .drawer-pulltab:focus-visible { outline-color: #7fe0a6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
 
     /* ── DevPT Full-Viewport App Shell ── */
     .devpt-shell {
@@ -183,6 +197,8 @@
       overflow: hidden;
     }
 
+    #stagePanel { position: absolute; inset: 0; }
+
     canvas#stageCanvas {
       display: block;
       width: 100%;
@@ -197,10 +213,10 @@
       bottom: 18px;
       transform: translateX(-50%);
       width: min(860px, calc(100% - 32px));
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(10, 20, 14, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.26);
+      border: 1px solid rgba(160, 182, 167, 0.26);
       border-radius: 14px;
       padding: 14px 18px;
       color: var(--drawer-text);
@@ -233,7 +249,7 @@
       width: 8px;
       height: 8px;
       border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.35);
+      background: rgba(160, 182, 167, 0.35);
       transition: all 0.22s ease;
     }
 
@@ -285,9 +301,9 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
-      color: #f1f5f9;
+      color: #f1f5f2;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.26);
+      border: 1px solid rgba(160, 182, 167, 0.26);
       border-radius: 8px;
       padding: 8px 12px;
       cursor: pointer;
@@ -331,7 +347,7 @@
       transform: translateY(-50%);
       width: 34px;
       height: 108px;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(10, 20, 14, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--drawer-border);
@@ -454,14 +470,14 @@
     .hover-tooltip {
       position: absolute;
       pointer-events: none;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(10, 20, 14, 0.96);
+      border: 1px solid rgba(160, 182, 167, 0.28);
       border-radius: 10px;
       padding: 8px 11px;
       font-size: 12px;
       line-height: 1.35;
       max-width: 260px;
-      color: #f1f5f9;
+      color: #f1f5f2;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.40);
       opacity: 0;
       transform: translate(-50%, -115%);
@@ -499,12 +515,13 @@
         </div>
 
         <nav class="lab-tabs" role="tablist" aria-label="Interactive prototype concepts">
-          <button class="lab-tab active" data-world="pico" role="tab" aria-selected="true">1 · PICO Funnel</button>
-          <button class="lab-tab" data-world="bias" role="tab" aria-selected="false">2 · Trial Bias &amp; MCID</button>
-          <button class="lab-tab" data-world="dx" role="tab" aria-selected="false">3 · Diagnostic River</button>
+          <button class="lab-tab active" id="tab-pico" data-world="pico" role="tab" aria-selected="true" aria-controls="stagePanel" tabindex="0">1 · PICO Funnel</button>
+          <button class="lab-tab" id="tab-bias" data-world="bias" role="tab" aria-selected="false" aria-controls="stagePanel" tabindex="-1">2 · Trial Bias &amp; MCID</button>
+          <button class="lab-tab" id="tab-dx" data-world="dx" role="tab" aria-selected="false" aria-controls="stagePanel" tabindex="-1">3 · Diagnostic River</button>
         </nav>
 
         <div class="topbar-right">
+          <button id="motionBtn" class="back-pill" type="button" aria-pressed="false">⏸ Pause motion</button>
           <button id="replayIntroBtn" class="hidden back-pill" type="button" title="Replay 4-step guided intro">
             ↺ Replay intro
           </button>
@@ -513,13 +530,16 @@
 
       <!-- Full-Bleed Interactive Stage Viewport -->
       <main class="stage-viewport">
-        <canvas id="stageCanvas" aria-label="Interactive Evidence Stage Prototype"></canvas>
+        <div id="stagePanel" role="tabpanel" aria-labelledby="tab-pico">
+          <canvas id="stageCanvas" role="img" aria-label="PICO Literature Funnel" aria-describedby="stageSummary"></canvas>
+          <p id="stageSummary" class="sr-only" aria-live="polite"></p>
+        </div>
         <div id="hoverTooltip" class="hover-tooltip"></div>
 
         <!-- Floating Bottom Story Bar (Steps 1-3) -->
         <div id="storyBar" class="story-bar">
           <div class="story-row">
-            <div class="story-copy">
+            <div class="story-copy" aria-live="polite">
               <div class="story-meta">
                 <div id="stepDots" class="step-dots">
                   <span class="step-dot active"></span>
@@ -543,11 +563,11 @@
 
         <!-- PainMap-Style Smooth-Sliding Overlay Drawer + Pull-Tab -->
         <div id="drawerWrap" class="overlay-drawer-wrap hide-pulltab">
-          <button id="drawerPullTab" class="drawer-pulltab" type="button" aria-label="Toggle lab controls drawer" title="Expand or collapse lab controls">
-            <span id="pullTabChevron" style="font-size:13px;font-weight:700;color:var(--accent-emerald);">›</span>
+          <button id="drawerPullTab" class="drawer-pulltab" type="button" aria-label="Lab controls" aria-expanded="false" aria-controls="labControls" title="Expand or collapse lab controls">
+            <span id="pullTabChevron" aria-hidden="true" style="font-size:13px;font-weight:700;color:var(--accent-emerald);">›</span>
             <span class="pulltab-label">Controls</span>
           </button>
-          <aside class="overlay-drawer">
+          <aside class="overlay-drawer" id="labControls" aria-label="Lab controls" inert>
             <div id="controlsHost" class="ctrl-stack"></div>
             <div id="drawerFooter" class="drawer-footer"></div>
           </aside>
@@ -570,14 +590,14 @@
       } catch {}
 
       const P = {
-        text: '#f1f5f9',
-        textMuted: '#94a3b8',
-        textSoft: '#64748b',
-        grid: 'rgba(148, 163, 184, 0.10)',
-        cardBg: 'rgba(15, 23, 42, 0.92)',
-        cardBorder: 'rgba(148, 163, 184, 0.24)',
-        emerald: '#10b981',
-        emeraldSoft: 'rgba(16, 185, 129, 0.22)',
+        text: '#f1f5f2',
+        textMuted: '#a7b8ad',
+        textSoft: '#879a8c',
+        grid: 'rgba(160, 182, 167, 0.10)',
+        cardBg: 'rgba(10, 20, 14, 0.92)',
+        cardBorder: 'rgba(160, 182, 167, 0.24)',
+        emerald: '#26be69',
+        emeraldSoft: 'rgba(38, 190, 105, 0.22)',
         rose: '#fb7185',
         roseSoft: 'rgba(244, 63, 94, 0.24)',
         amber: '#fbbf24',
@@ -585,11 +605,11 @@
         sky: '#38bdf8',
         skySoft: 'rgba(56, 189, 248, 0.20)',
         indigo: '#818cf8',
-        slateParticle: '#94a3b8',
+        slateParticle: '#a7b8ad',
         tankGlass: 'rgba(255, 255, 255, 0.04)',
-        tankEdge: 'rgba(148, 163, 184, 0.34)',
+        tankEdge: 'rgba(160, 182, 167, 0.34)',
         channelBg: 'rgba(255, 255, 255, 0.035)',
-        labelPillBg: 'rgba(15, 23, 42, 0.72)'
+        labelPillBg: 'rgba(10, 20, 14, 0.72)'
       };
 
       const LAB_TITLES = {
@@ -601,12 +621,22 @@
       const initialWorldParam = new URLSearchParams(window.location.search).get('world');
       const initialWorld = ['pico', 'bias', 'dx'].includes(initialWorldParam) ? initialWorldParam : 'pico';
 
+      // Motion. Every animation reads this clock, which only advances while motion is on. Motion starts paused when
+      // the device asks for reduced motion, and the Pause motion button stops it at any time (WCAG 2.2.2). While paused,
+      // anything that would animate is drawn at its finished state instead.
+      const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let motionOn = !reduceQuery.matches;
+      let vclock = performance.now();
+      const clock = () => vclock;
+      const SETTLED = 60000;
+      const startStamp = () => motionOn ? clock() : clock() - SETTLED;
+
       const state = {
         world: initialWorld,
         step: 1,
         drawerOpen: false,
         drawerOffsetPx: 0,
-        stepEnteredAt: performance.now(),
+        stepEnteredAt: startStamp(),
         mouseX: -999,
         mouseY: -999,
         hoveredInfo: null,
@@ -614,7 +644,7 @@
         pico: {
           filters: { P: true, I: true, C: true, O: true },
           strictness: 'balanced',
-          runStartedAt: performance.now(),
+          runStartedAt: startStamp(),
           particles: []
         },
 
@@ -747,7 +777,7 @@
         state.pico.particles = list;
       }
 
-      function restartPicoCascade() { state.pico.runStartedAt = performance.now(); }
+      function restartPicoCascade() { state.pico.runStartedAt = startStamp(); }
 
       function initBiasDroplets() {
         const rand = mulberry32(2042);
@@ -1009,7 +1039,7 @@
             const x = cx + (tx - cx) * introT + Math.sin(now * 0.0012 + pt.id) * 2.5;
             const y = poolTop + poolH / 2 + (ty - (poolTop + poolH / 2)) * introT + Math.cos(now * 0.001 + pt.id) * 2;
             ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(148, 163, 184, 0.78)'; ctx.fill();
+            ctx.fillStyle = 'rgba(160, 182, 167, 0.78)'; ctx.fill();
           }
           return;
         }
@@ -1114,7 +1144,7 @@
         ctx.closePath();
         const fGrad = ctx.createLinearGradient(0, topY, 0, poolTop);
         fGrad.addColorStop(0, 'rgba(129,140,248,0.06)');
-        fGrad.addColorStop(1, 'rgba(16,185,129,0.12)');
+        fGrad.addColorStop(1, 'rgba(38, 190, 105,0.12)');
         ctx.fillStyle = fGrad; ctx.fill();
         ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.stroke();
         ctx.restore();
@@ -1132,8 +1162,8 @@
           roundRectPath(poolX, poolTop, poolW, poolH, 14); ctx.clip();
           const liquidH = Math.max(20, (poolH - 22) * (0.30 + 0.70 * fillRatio));
           const lGrad = ctx.createLinearGradient(0, poolBottom - liquidH, 0, poolBottom);
-          lGrad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
-          lGrad.addColorStop(1, 'rgba(16, 185, 129, 0.40)');
+          lGrad.addColorStop(0, 'rgba(38, 190, 105, 0.22)');
+          lGrad.addColorStop(1, 'rgba(38, 190, 105, 0.40)');
           ctx.fillStyle = lGrad;
           ctx.fillRect(poolX, poolBottom - liquidH, poolW, liquidH);
           ctx.restore();
@@ -1173,7 +1203,7 @@
           if (runSec < pt.releaseDelay) {
             px = cx + pt.reservoirX * (resW * 0.45);
             py = resTop + 7 + pt.reservoirY * (resH - 14);
-            alpha = 0.72; radius = 2.2; color = 'rgba(148, 163, 184, 0.80)';
+            alpha = 0.72; radius = 2.2; color = 'rgba(160, 182, 167, 0.80)';
           } else {
             const prog = (runSec - pt.releaseDelay) / pt.fallDuration;
             const failFrac = pt.failedAt ? gateFracs[pt.failedAt] : 1.1;
@@ -1284,8 +1314,8 @@
         if (step === 1) {
           const py = usableH * 0.46 + Math.sin(now * 0.0024) * 5;
           const glow = ctx.createRadialGradient(cx, py, 2, cx, py, 50);
-          glow.addColorStop(0, 'rgba(16, 185, 129, 0.45)');
-          glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          glow.addColorStop(0, 'rgba(38, 190, 105, 0.45)');
+          glow.addColorStop(1, 'rgba(38, 190, 105, 0)');
           ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, py, 50, 0, Math.PI * 2); ctx.fill();
 
           ctx.beginPath();
@@ -1311,7 +1341,7 @@
         const targetConcealment = showBias ? metrics.activeConcealment : 0;
         const targetItt = showBias ? metrics.activeItt : 0;
 
-        const lerpRate = Math.min(1, dt * 5.2);
+        const lerpRate = motionOn ? Math.min(1, dt * 5.2) : 1;
         const prevSum = state.bias.currentTrueLevel + state.bias.currentLayers.blinding + state.bias.currentLayers.concealment + state.bias.currentLayers.itt;
         state.bias.currentTrueLevel += (targetTrue - state.bias.currentTrueLevel) * lerpRate;
         state.bias.currentLayers.blinding += (targetBlinding - state.bias.currentLayers.blinding) * lerpRate;
@@ -1319,7 +1349,7 @@
         state.bias.currentLayers.itt += (targetItt - state.bias.currentLayers.itt) * lerpRate;
         const nextSum = state.bias.currentTrueLevel + state.bias.currentLayers.blinding + state.bias.currentLayers.concealment + state.bias.currentLayers.itt;
         if (Math.abs(nextSum - prevSum) > 0.015) state.bias.waveEnergy = Math.min(7.0, state.bias.waveEnergy + Math.abs(nextSum - prevSum) * 8.5);
-        state.bias.waveEnergy *= Math.exp(-dt * 2.2);
+        state.bias.waveEnergy = motionOn ? state.bias.waveEnergy * Math.exp(-dt * 2.2) : 0;
         state.bias.wavePhase += dt * 4.5;
 
         const tankW = Math.min(effW - 220, 460);
@@ -1390,7 +1420,7 @@
         }
 
         const hTrue = state.bias.currentTrueLevel;
-        drawLiquidBand(0, hTrue, 'rgba(16, 185, 129, 0.84)', 'rgba(5, 150, 105, 0.94)', 'Expected Change for One Patient', metrics.trueEffect, 'true');
+        drawLiquidBand(0, hTrue, 'rgba(38, 190, 105, 0.84)', 'rgba(0, 138, 62, 0.94)', 'Expected Change for One Patient', metrics.trueEffect, 'true');
 
         const trueTopY = yForPts(hTrue);
         for (const d of state.bias.droplets) {
@@ -1494,7 +1524,7 @@
           const leftX = cx - 155, rightX = cx + 155;
 
           const g1 = ctx.createRadialGradient(leftX, y, 2, leftX, y, 38);
-          g1.addColorStop(0, 'rgba(16, 185, 129, 0.35)'); g1.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          g1.addColorStop(0, 'rgba(38, 190, 105, 0.35)'); g1.addColorStop(1, 'rgba(38, 190, 105, 0)');
           ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(leftX, y, 38, 0, Math.PI * 2); ctx.fill();
           drawPatientGlyph(leftX, y, true, 10.5, 1);
           drawCallout(leftX, y + 56, 'Solid Orb = Condition Present', 'Patient truly has the target condition', P.emerald, 'center');
@@ -1673,12 +1703,16 @@
       }
 
       let lastTime = performance.now();
-      function frame(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
+      function frame(realNow) {
+        const realDt = Math.min(0.05, (realNow - lastTime) / 1000);
+        lastTime = realNow;
+        const dt = motionOn ? realDt : 0;
+        vclock += dt * 1000;
+        const now = vclock;
 
         const targetOffset = (state.step === 4 && state.drawerOpen && W > 820) ? 348 : 0;
-        state.drawerOffsetPx += (targetOffset - state.drawerOffsetPx) * Math.min(1, dt * 10);
+        state.drawerOffsetPx = motionOn ? state.drawerOffsetPx + (targetOffset - state.drawerOffsetPx) * Math.min(1, realDt * 10) : targetOffset;
+        updateStageSummary(realNow);
 
         ctx.clearRect(0, 0, W, H);
         if (state.world === 'pico') drawPicoWorld(now, dt);
@@ -1747,6 +1781,9 @@
         drawerWrap.classList.toggle('hide-pulltab', !inSandbox);
         drawerWrap.classList.toggle('drawer-open', inSandbox && state.drawerOpen);
         pullTabChevron.textContent = state.drawerOpen ? '›' : '‹';
+        const open = inSandbox && state.drawerOpen;
+        drawerPullTab.setAttribute('aria-expanded', String(open));
+        document.getElementById('labControls').inert = !open;
       }
 
       function syncStepUI() {
@@ -1775,7 +1812,7 @@
 
       function setStep(next) {
         state.step = Math.max(1, Math.min(4, next));
-        state.stepEnteredAt = performance.now();
+        state.stepEnteredAt = startStamp();
         if (state.world === 'pico' && (state.step === 3 || state.step === 4)) restartPicoCascade();
         if (state.world === 'bias' && state.step === 2) { state.bias.currentTrueLevel = 0; state.bias.waveEnergy = 4.5; }
         if (state.world === 'bias' && state.step === 3) { state.bias.safeguards = { blinding: false, concealment: false, itt: false }; state.bias.waveEnergy = 6.0; }
@@ -1796,7 +1833,7 @@
                 ['P', 'Population · Adults with Knee OA', '#818cf8'],
                 ['I', 'Intervention · Supervised Strength', '#38bdf8'],
                 ['C', 'Comparison · Usual Care or Sham', '#2dd4bf'],
-                ['O', 'Outcome · LEFS / WOMAC Function', '#10b981']
+                ['O', 'Outcome · LEFS / WOMAC Function', '#26be69']
               ].map(([k, label, color]) => `
                 <button type="button" data-pico="${k}" class="ctrl-toggle" style="background:${f[k] ? 'rgba(255,255,255,0.06)' : 'transparent'};border:1px solid ${f[k] ? color : 'var(--drawer-border)'};">
                   <span>${label}</span>
@@ -1823,7 +1860,7 @@
                 <div class="mono" style="font-size:19px;font-weight:700;color:var(--accent-emerald);margin-top:2px;">~${counts.afterO.toLocaleString()} studies</div>
                 <div style="font-size:11px;color:var(--drawer-muted);">from 12,400 records (illustrative)</div>
               </div>
-              <button id="rerunPicoBtn" type="button" class="ctrl-chip" style="padding:7px 10px;background:rgba(16,185,129,0.16);color:var(--accent-emerald);border:1px solid rgba(16,185,129,0.4);">
+              <button id="rerunPicoBtn" type="button" class="ctrl-chip" style="padding:7px 10px;background:rgba(38, 190, 105,0.16);color:var(--accent-emerald);border:1px solid rgba(38, 190, 105,0.4);">
                 ↺ Re-run
               </button>
             </div>
@@ -1848,7 +1885,7 @@
             </div>
             <div class="ctrl-list">
               ${Object.entries(BIAS_WEIGHTS).map(([k, info]) => `
-                <button type="button" data-bias="${k}" class="ctrl-toggle" style="background:${s[k] ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)'};border:1px solid ${s[k] ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
+                <button type="button" data-bias="${k}" class="ctrl-toggle" style="background:${s[k] ? 'rgba(38, 190, 105,0.14)' : 'rgba(244,63,94,0.14)'};border:1px solid ${s[k] ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">
                   <div>
                     <div style="font-weight:700;color:#fff;">${info.safeguard}</div>
                     <div style="font-size:10.5px;margin-top:2px;color:var(--drawer-muted);line-height:1.35;">${info.plain}</div>
@@ -1964,6 +2001,84 @@
           setStep(1);
         });
       });
+
+      // ── Text alternative: what the canvas shows, kept current for screen readers (throttled, only on change).
+      const stageSummaryEl = document.getElementById('stageSummary');
+      let lastSummary = '', lastSummaryAt = 0;
+      const lrWords = v => v === null ? 'undefined' : v === Infinity ? 'infinite' : v.toFixed(2);
+      function describeStage() {
+        const step = state.step;
+        if (state.world === 'pico') {
+          if (step === 1) return 'One published clinical study, shown as a single dot.';
+          if (step === 2) return 'An illustrative pool of 12,400 records, shown as 220 dots of about 56 records each, before any PICO screening.';
+          const { counts } = evaluatePico(), f = state.pico.filters;
+          const gate = (on, label, n) => on ? `${label}: ${n.toLocaleString()} pass.` : `${label}: off.`;
+          return `Screening 12,400 illustrative records with ${state.pico.strictness} search specificity. ` +
+            [gate(f.P, 'Population, adults with knee OA', counts.afterP), gate(f.I, 'Intervention, supervised strength', counts.afterI),
+             gate(f.C, 'Comparison, usual care or sham', counts.afterC), gate(f.O, 'Outcome, LEFS or WOMAC function', counts.afterO)].join(' ') +
+            ` Matching evidence pool: about ${counts.afterO.toLocaleString()} studies.`;
+        }
+        if (state.world === 'bias') {
+          if (step === 1) return 'A gauge of one patient’s change on the Lower Extremity Functional Scale, 0 to 80 points, higher is better.';
+          const m = evaluateBias();
+          let text = `Expected change for one patient: +${m.trueEffect.toFixed(1)} LEFS points. The MCID line is at 9 points.`;
+          if (step >= 3) {
+            const layers = Object.entries(BIAS_WEIGHTS).filter(([k]) => !state.bias.safeguards[k]).map(([, w]) => `${w.label} +${w.pts.toFixed(1)}`);
+            text += layers.length ? ` Illustrative bias from missing safeguards: ${layers.join(', ')}.` : ' All three safeguards are in place, so no bias is added.';
+            text += ` Reported change: +${m.reported.toFixed(1)} points, ${m.reported >= m.mcid ? (m.mirage ? 'past the MCID only because of bias' : 'at or above the MCID') : 'below the MCID'}.`;
+          }
+          return text;
+        }
+        if (step === 1) return 'Two example patients: a solid dot has the condition, a hollow ring does not.';
+        const d = evaluateDx();
+        if (step === 2) return `200 patients at ${state.dx.prevalence}% prevalence: ${d.diseased} with the condition and ${d.healthy} without. No test has been done yet.`;
+        return `200 patients at ${state.dx.prevalence}% prevalence, tested with ${state.dx.sensitivity}% sensitivity and ${state.dx.specificity}% specificity. ` +
+          `True positives ${d.TP}, false positives ${d.FP}, false negatives ${d.FN}, true negatives ${d.TN}. ` +
+          `PPV ${d.ppv === null ? 'undefined' : d.ppv + '%'}, NPV ${d.npv === null ? 'undefined' : d.npv + '%'}, positive likelihood ratio ${lrWords(d.lrPos)}, negative likelihood ratio ${lrWords(d.lrNeg)}.`;
+      }
+      function updateStageSummary(realNow) {
+        if (realNow - lastSummaryAt < 400) return;
+        lastSummaryAt = realNow;
+        const text = describeStage();
+        if (text !== lastSummary) { lastSummary = text; stageSummaryEl.textContent = text; }
+        canvas.setAttribute('aria-label', `${LAB_TITLES[state.world]}, step ${state.step} of 4`);
+      }
+
+      // ── Pause motion
+      const motionBtn = document.getElementById('motionBtn');
+      function setMotion(on) {
+        motionOn = on;
+        if (!on) {
+          // Finish anything mid-way, so the paused scene is the finished one.
+          state.stepEnteredAt -= SETTLED; state.pico.runStartedAt -= SETTLED;
+        }
+        motionBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+        motionBtn.textContent = on ? '⏸ Pause motion' : '▶ Play motion';
+      }
+      motionBtn.addEventListener('click', () => setMotion(!motionOn));
+      reduceQuery.addEventListener?.('change', (e) => setMotion(!e.matches));
+      setMotion(motionOn);
+
+      // ── Tabs: arrow keys, Home and End move between worlds (roving tabindex, automatic activation)
+      const tabs = Array.from(document.querySelectorAll('.lab-tab'));
+      document.querySelector('.lab-tabs').addEventListener('keydown', (e) => {
+        const i = tabs.indexOf(document.activeElement);
+        if (i < 0) return;
+        const next = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+      });
+      function syncTabs() {
+        for (const t of tabs) {
+          const active = t.dataset.world === state.world;
+          t.tabIndex = active ? 0 : -1;
+          if (active) document.getElementById('stagePanel').setAttribute('aria-labelledby', t.id);
+        }
+      }
+      tabs.forEach((t) => t.addEventListener('click', syncTabs));
+      syncTabs();
 
       resizeCanvas();
       syncStepUI();
