@@ -42,7 +42,8 @@ test('choosing a sort keeps the keyboard on the control, which is not part of wh
 
 test('one study group exposes exact variants and returns to its filtered expanded chooser',async({page},testInfo)=>{
   await page.goto('/');
-  await page.locator('.topic-chip[href="/topics/anatomy/"]').click();
+  if(testInfo.project.name==='phone')await page.getByRole('button',{name:'Toggle navigation',exact:true}).click();
+  await page.getByRole('complementary',{name:'Library navigation'}).locator('a[href="/topics/anatomy/"]').click();
   const family=page.locator('[data-study-family="muscle-rectus-femoris"]');
   await expect(family).toHaveCount(1);
   await family.locator('summary').click();
