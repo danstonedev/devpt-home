@@ -20,9 +20,24 @@ test('format and subject browsing cross-list games without a search term or dupl
   await page.getByLabel('Filter by topic').selectOption('imaging');
   await expect(page.locator('.ref-result')).toHaveCount(1);
   await expect(page.locator('.ref-result a')).toHaveAttribute('href','/resources/knee-imaging-game/');
-  await expect(page.locator('.results-line')).toHaveText('1 resource');
+  await expect(page.locator('.results-line').getByRole('status')).toHaveText('1 resource');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.screenshot({path:testInfo.outputPath('library-facets.png'),fullPage:true});
+});
+
+test('choosing a sort keeps the keyboard on the control, which is not part of what is announced',async({page})=>{
+  await page.goto('/search/?format=game');
+  await expect(page.locator('.ref-result')).toHaveCount(2);
+  const sort=page.getByLabel('Sort results');
+  await sort.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(sort).toHaveValue('title');
+  await expect(sort).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(sort).toHaveValue('readiness');
+  await expect(page.locator('.ref-result')).toHaveCount(2);
+  await expect(page.locator('.results-line').getByRole('status')).toHaveText('2 resources');
+  await expect(page.locator('[aria-live],[role="status"]').filter({has:sort})).toHaveCount(0);
 });
 
 test('one study group exposes exact variants and returns to its filtered expanded chooser',async({page},testInfo)=>{
