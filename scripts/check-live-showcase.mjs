@@ -32,17 +32,16 @@ assert(
   "The DevPT homepage introduces all three products; the simLAB walkthrough lives on its dedicated page.",
 );
 assert(
-  page.includes('data-live-showcase="tour"') &&
-    page.includes('data-live-showcase="teaser"'),
-  "The dedicated simLAB page must retain both live public scenes.",
+  page.includes('data-live-showcase="tour"'),
+  "The dedicated simLAB page must retain the live public tour.",
 );
 const frames = [
-  ...page.matchAll(/<iframe\b[^>]*data-live-showcase="(?:tour|teaser)"[^>]*>/g),
+  ...page.matchAll(/<iframe\b[^>]*data-live-showcase="[^"]*"[^>]*>/g),
 ].map((match) => match[0]);
 assert(
-  frames.length === 2 &&
+  frames.length === 1 &&
     frames.every((frame) => frame.includes('referrerpolicy="origin"')),
-  "Trusted walkthrough frames must identify the DevPT origin even when the site suppresses cross-origin referrers.",
+  "One scene, so James downloads once; its frame must identify the DevPT origin even when the site suppresses cross-origin referrers.",
 );
 assert(
   page.includes('src="/walkthrough.js"') &&

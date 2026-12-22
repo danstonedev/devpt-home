@@ -1,30 +1,136 @@
-.hero-native {
+/* The simLAB page: one opening screen with the live visit, then short bands. */
+.simlab-page {
+  --lab-line: var(--color-neutral-300);
+}
+.simlab-page h2 {
   margin: 0;
-  background: #14271b;
-  border: 1px solid #304638;
-  border-radius: 12px;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Opening screen. The stage stops short of the fold so the labs show below it. */
+.lab-top {
+  padding: 16px 0 20px;
+  background: #fff;
+}
+.lab-top-grid {
+  --stage: clamp(470px, calc(100svh - 210px), 860px);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 312px minmax(0, 1fr);
+  gap: 14px 24px;
+  align-items: stretch;
+}
+.lab-intro .eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lab-intro h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lab-lede {
+  margin: 8px 0 14px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.lab-cta {
+  display: flex;
+  gap: 8px;
+}
+.lab-cta .btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  gap: 8px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.lab-intro .access-note {
+  margin: 8px 0 0;
+  color: var(--steel);
+  font-size: 0.78rem;
+}
+.story-chapters {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--lab-line);
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 26px 70px -40px #1e402b;
+  scroll-margin-top: 72px;
 }
-.hero-native .product-chrome {
-  justify-content: space-between;
-  padding: 13px 18px;
-}
-.hero-native .product-chrome a {
-  font-size: 0.67rem;
-  color: #a7dfb8;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.hero-native iframe {
-  display: block;
-  width: 100%;
-  height: 440px;
+/* Links until simLAB sends its own chapter list, then buttons. */
+.story-chapters :is(a, button) {
+  flex: 1 1 0;
+  min-height: 32px;
+  max-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 14px;
   border: 0;
-  background: #e7ece8;
+  border-top: 1px solid var(--lab-line);
+  background: #fff;
+  color: var(--ink);
+  font: 600 0.9rem "Hanken Grotesk", sans-serif;
+  text-align: left;
+}
+.story-chapters > a {
+  padding-left: 46px;
+}
+.story-chapters > :first-child {
+  border-top: 0;
+}
+.story-chapters button svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--green-d);
+}
+.story-chapters :is(a, button):hover {
+  background: #eef5ef;
+}
+.story-chapters button[aria-current="step"] {
+  background: #087b3c;
+  color: #fff;
+}
+.story-chapters button[aria-current="step"] svg {
+  color: #c6ebd2;
+}
+.story-chapters :is(a, button):focus-visible {
+  outline-offset: -4px;
+}
+.story-chapters button[aria-current="step"]:focus-visible {
+  outline-color: #fff;
+}
+
+/* The live scene and the still that covers it. */
+.native-gallery {
+  grid-area: 1 / 2 / 3 / 3;
+  min-width: 0;
+  scroll-margin-top: 72px;
 }
 .live-stage {
   position: relative;
+  height: var(--stage);
+  border: 1px solid var(--lab-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e7ece8;
+}
+.live-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 .live-poster {
   position: absolute;
@@ -35,12 +141,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 12%;
+  object-position: 41% 20%;
 }
 .live-poster-action {
   position: absolute;
   left: 50%;
-  bottom: 18px;
+  bottom: 20px;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 24px);
@@ -49,15 +155,17 @@
   gap: 8px;
 }
 .live-poster button {
-  min-height: 48px;
-  padding: 12px 22px;
+  min-height: 50px;
+  padding: 12px 24px;
   border: 1px solid #fff;
   border-radius: 8px;
   background: #007a36;
   color: #fff;
-  font: 700 0.95rem "Hanken Grotesk", sans-serif;
-  cursor: pointer;
+  font: 700 1rem "Hanken Grotesk", sans-serif;
   box-shadow: 0 10px 30px -10px #000;
+}
+.live-poster button:hover {
+  background: #055c2d;
 }
 .live-poster button:focus-visible {
   outline: 3px solid #fff;
@@ -69,16 +177,7 @@
   border-radius: 20px;
   background: #101815dd;
   color: #fff;
-  font-size: 0.72rem;
-}
-/* The tour still is a picture of a whole workspace: dim it so it does not read
- * as live, and keep its button on screen on a short laptop. */
-.native-gallery .live-poster img {
-  filter: brightness(0.55);
-}
-.native-gallery .live-poster-action {
-  top: 40%;
-  bottom: auto;
+  font-size: 0.75rem;
 }
 .live-poster.is-loading button {
   display: none;
@@ -87,276 +186,206 @@
   padding: 10px 18px;
   font-size: 0.9rem;
 }
-.hero-native figcaption {
-  padding: 12px 18px;
-  color: #bdd0c3;
-  font-size: 0.68rem;
-  line-height: 1.5;
-}
-.native-product-tour .section-head {
-  margin-bottom: 32px;
-}
-.native-workspace-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 22px;
-}
-.native-workspace-list.story-chapters { display:flex; gap:6px; overflow:auto; padding-bottom:4px; scroll-margin-top:90px; }
-.story-chapters button { flex:1; min-width:116px; flex-direction:column; gap:8px; padding:16px 12px; border-radius:10px; background:#fff; position:relative; }
-.story-chapters button svg { width:25px; height:25px; color:#24814b; }
-.native-workspace-list.story-chapters button span { font:600 12px "Hanken Grotesk",sans-serif; color:inherit; }
-.story-chapters button small { position:absolute; right:9px; top:7px; color:#94a89a; font:9px "JetBrains Mono",monospace; }
-.story-chapters button[aria-current="step"] { color:#fff; background:#087b3c; border-color:#087b3c; box-shadow:0 5px 15px -9px #00451f; }
-.story-chapters button[aria-current="step"] :is(svg,small) { color:#c6ebd2; }
-.native-gallery { scroll-margin-top:90px; }
-.native-workspace-list button {
+.native-gallery-note {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid #d2dcd3;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--steel);
-  font:
-    600 0.85rem "Hanken Grotesk",
-    sans-serif;
-  text-align: left;
-  min-height: 52px;
-}
-.native-workspace-list button span {
-  font:
-    500 0.6rem "JetBrains Mono",
-    monospace;
-  color: #758b7c;
-}
-.native-workspace-list button:hover {
-  background: #f0f5ed;
-  border-color: #a5bba9;
-}
-.native-workspace-list.story-chapters button[aria-current="step"]:hover {
-  background: #087b3c;
-  border-color: #087b3c;
-  color: #fff;
-}
-.native-workspace-list button[aria-pressed="true"] {
-  color: #fff;
-  background: #126638;
-  border-color: #126638;
-}
-.native-workspace-list button[aria-pressed="true"] span {
-  color: #b6dfc4;
-}
-.native-gallery {
-  border: 1px solid #bccfbe;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 24px 60px -50px #123e21;
-}
-.native-gallery-heading {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  padding: 8px 18px;
-  background: #14271b;
-  color: #ebf3ed;
-}
-.native-gallery-title {
-  margin: 0 0 5px;
-  font-size: 1.08rem;
-  font-weight: 600;
-}
-.native-gallery-badge {
-  font-size: 0.59rem;
-  letter-spacing: 0.055em;
-  color: #addcbd;
+  gap: 16px;
+  margin: 6px 2px 0;
+  color: var(--steel);
+  font-size: 0.78rem;
 }
 .native-full-view {
-  display: inline-flex;
-  align-items: center;
-  gap: 24px;
-  min-height: 30px;
-  white-space: nowrap;
-  border: 1px solid #536c5b;
-  border-radius: 5px;
-  padding: 8px 13px;
-  color: #edf4ee;
-  font-size: 0.75rem;
+  color: var(--green-d);
   font-weight: 600;
 }
 .native-full-view:hover {
-  background: #264e32;
+  text-decoration: underline;
 }
-.native-gallery-description {
+
+/* Bands below the opening screen. */
+.lab-band {
+  padding: 24px 0;
+}
+.lab-band.labs {
+  padding-top: 18px;
+  border-top: 1px solid var(--lab-line);
+  background: var(--color-editor-bg);
+}
+.lab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+.lab-head p {
   margin: 0;
-  padding: 17px 22px;
-  background: #f4f7f0;
-  border-bottom: 1px solid #d9e3d8;
-  color: #4d6354;
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-.native-gallery iframe {
-  display: block;
-  width: 100%;
-  height: clamp(560px, calc(100svh - 250px), 900px);
-  border: 0;
-  background: #f6f8f4;
-}
-.native-gallery-note {
-  margin: 0;
-  padding: 14px 22px;
-  color: #5c6c61;
-  font-size: 0.69rem;
-  border-top: 1px solid #d9e3d8;
-}
-.native-baseline-note {
-  display: grid;
-  grid-template-columns: 0.7fr 1.7fr;
-  gap: 34px;
-  padding: 22px 0 0;
-  align-items: start;
-}
-.native-baseline-note strong {
-  color: var(--green-d);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-.native-baseline-note p {
-  margin: 0;
-  color: var(--steel);
-  font-size: 0.84rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
 }
 .native-lab-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 .native-lab-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  border: 1px solid #d4ded3;
-  border-radius: 8px;
-  padding: 26px;
-  background: #fff;
   min-width: 0;
-  transition:
-    border-color 0.18s,
-    background 0.18s;
+  padding: 14px 16px;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.18s;
 }
-.native-lab-card .mono {
-  color: var(--green-d);
-  font-size: 0.59rem;
-  letter-spacing: 0.045em;
+.native-lab-card:hover {
+  border-color: var(--green-d);
 }
 .native-lab-card h3 {
-  margin: 0;
-  font-size: 1.4rem;
-  line-height: 1.2;
+  margin: 0 0 4px;
+  color: var(--green-d);
+  font-size: 1.05rem;
+  line-height: 1.25;
 }
 .native-lab-card p {
   margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.lab-audiences {
+  background: #fff;
+}
+.lab-audience-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.05fr;
+  gap: 36px;
+}
+.lab-audience-grid dl {
+  margin: 10px 0 0;
+}
+.lab-audience-grid dl > div {
+  padding: 9px 0;
+  border-top: 1px solid var(--lab-line);
+}
+.lab-audience-grid dt {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.lab-audience-grid dd {
+  margin: 0;
   color: var(--steel);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.lab-audience-grid figure {
+  margin: 0;
+}
+.lab-audience-grid .enlarge-image {
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+}
+.lab-audience-grid figcaption {
+  margin-top: 6px;
+  color: var(--steel);
+  font-size: 0.78rem;
+}
+.lab-contact {
+  padding: 22px 0;
+  background: var(--color-brand-green-onwhite);
+  color: #fff;
+}
+.lab-contact .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.lab-contact h2 {
+  margin-right: auto;
+  color: #fff;
+}
+.lab-contact .contact-email {
+  margin: 0;
+  color: #fff;
+}
+.lab-research {
+  background: var(--color-editor-bg);
+}
+.lab-research .lab-head {
+  margin-bottom: 10px;
+}
+.lab-research .lab-head p {
+  flex: 1 1 420px;
+}
+.lab-research .text-link {
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.lab-research details {
   font-size: 0.85rem;
 }
-.native-lab-card > span:last-child {
-  margin-top: auto;
-  padding-top: 8px;
-  color: var(--green-d);
-  font-size: 0.78rem;
-  font-weight: 600;
-  display: flex;
-  justify-content: space-between;
+.lab-research summary {
+  width: max-content;
+  min-height: 24px;
 }
-.native-lab-card:hover {
-  border-color: #8ba98f;
-  background: #f5f8f1;
-}
-@media (max-width: 1050px) {
-  .hero-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-  }
-  .hero-native iframe {
-    height: 440px;
-  }
-  .hero h1 {
-    font-size: clamp(2.65rem, 5.3vw, 4.5rem);
-  }
-  .native-gallery iframe {
-    height: clamp(560px, calc(100svh - 250px), 820px);
-  }
-}
-@media (max-width: 760px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .hero-native iframe {
-    height: 420px;
-  }
-  .native-workspace-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .native-workspace-list button {
-    font-size: 0.77rem;
-    padding: 12px;
-    gap: 9px;
-  }
-  .native-gallery-heading {
-    padding: 16px;
+
+@media (max-width: 1000px) {
+  .lab-top-grid {
+    --stage: clamp(480px, calc(100svh - 190px), 780px);
+    grid-template: none / minmax(0, 1fr);
     gap: 12px;
-    align-items: flex-start;
   }
-  .native-gallery-title {
-    font-size: 0.97rem;
+  .native-gallery {
+    grid-area: auto;
   }
-  .native-full-view {
-    font-size: 0.68rem;
-    gap: 12px;
-    padding: 7px 9px;
+  .lab-cta .btn {
+    flex: 0 1 auto;
   }
-  .native-gallery-description,
-  .native-gallery-note {
-    padding: 14px 16px;
+  .story-chapters {
+    flex-direction: row;
+    overflow-x: auto;
   }
-  .native-gallery iframe {
-    height: clamp(560px, calc(100svh - 200px), 820px);
+  .story-chapters :is(a, button) {
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 58px;
+    padding: 6px 13px;
+    border-top: 0;
+    border-left: 1px solid var(--lab-line);
+    font-size: 0.78rem;
   }
-  .native-baseline-note {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .story-chapters > :first-child {
+    border-left: 0;
   }
   .native-lab-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  }
+  .lab-audience-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .lab-audience-grid figure {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  /* The stage runs past the fold here; its button must not. */
+  .live-poster-action {
+    bottom: 40%;
+  }
+  .lab-intro h1 {
+    font-size: 1.6rem;
+  }
+  .lab-cta .btn {
+    flex: 1 1 0;
+  }
+  .native-lab-cards {
+    gap: 8px;
   }
   .native-lab-card {
-    padding: 20px;
+    padding: 12px;
   }
-}
-@media (max-width: 760px) {
-  .native-gallery .live-poster img {
-    object-position: 15% 50%;
-  }
-}
-@media (max-width: 440px) {
-  .hero-native iframe {
-    height: 380px;
-  }
-  .native-lab-cards {
+  .lab-audience-grid {
     grid-template-columns: 1fr;
-  }
-  .native-gallery-heading {
-    flex-wrap: wrap;
-  }
-  .native-gallery iframe {
-    height: clamp(560px, calc(100svh - 180px), 840px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

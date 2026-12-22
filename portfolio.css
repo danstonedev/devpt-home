@@ -691,115 +691,6 @@ body.workspace-expanded {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.simlab-page .hero {
-  padding: 24px 0;
-  background: white;
-}
-.simlab-page .hero h1 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.simlab-page .hero h1 span {
-  color: black;
-}
-.simlab-page .hero-grid {
-  gap: 32px;
-}
-.simlab-page .hero-description,
-.simlab-page .access-note,
-.simlab-page .image-note {
-  color: black;
-}
-.simlab-page .hero-principle,
-.simlab-page .hero-aside > .mono {
-  color: black;
-}
-.simlab-page .platform-strip {
-  background: var(--color-editor-bg);
-  color: black;
-}
-.simlab-page .block {
-  padding: 32px 0;
-}
-.simlab-page .section-head {
-  margin-bottom: 24px;
-}
-.simlab-page .section-head h2,
-.simlab-page .faculty-layout h2,
-.simlab-page .research h2 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.simlab-page .student-band,
-.simlab-page .faculty-band,
-.simlab-page .research {
-  background: var(--color-editor-bg);
-}
-/* These bands are light on this page; the shared styles assume a dark one. */
-.simlab-page .student-band {
-  color: var(--ink);
-}
-.simlab-page .student-band .eyebrow,
-.simlab-page .learning-arc .mono {
-  color: var(--green-d);
-}
-.simlab-page .student-band .split-head > p,
-.simlab-page .learning-arc p {
-  color: var(--steel);
-}
-.simlab-page .learning-arc li {
-  border-top-color: var(--color-neutral-300);
-}
-.simlab-page .faculty-visual .image-note {
-  color: #bdd0c3;
-}
-.simlab-page .hero-grid {
-  align-items: start;
-}
-.simlab-page .hero-aside {
-  padding-top: 0;
-}
-.simlab-page .product-mark {
-  width: 160px;
-  padding: 10px 12px;
-  margin: 0 0 24px;
-}
-/* Eight study tools: two full rows rather than two and a gap. */
-.simlab-page .native-lab-cards {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-@media (max-width: 1050px) {
-  .simlab-page .native-lab-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 440px) {
-  .simlab-page .native-lab-cards {
-    grid-template-columns: 1fr;
-  }
-}
-.simlab-page .native-lab-card {
-  border: 1px solid var(--color-neutral-300);
-  background: white;
-  color: black;
-}
-.simlab-page .native-lab-card p,
-.simlab-page .native-lab-card .mono {
-  color: black;
-}
-.simlab-page .contact {
-  background: var(--color-brand-green-onwhite);
-  padding: 32px 0;
-}
-.simlab-page .contact h2 {
-  font-size: 1.75rem;
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
 @media (max-width: 1000px) {
   .product-content {
     padding: 16px;
@@ -896,8 +787,5 @@ body.workspace-expanded {
   }
   .emr-product-content {
     padding: 16px;
-  }
-  .simlab-page .hero-grid {
-    gap: 20px;
   }
 }
