@@ -108,6 +108,36 @@
       url.searchParams.set("teaser", "");
     return url.href;
   }
+  /* Hovering or focusing a start button gives James's download a head start, as
+   * opening a case in simLAB does. The still stays and nothing runs yet. */
+  function prepare(frame) {
+    if (frame.dataset.activated === "true") return;
+    frame.dataset.prepared = "true";
+    if (!frame.getAttribute("src")) frame.src = source(frame);
+    if (frame.dataset.ready === "true")
+      send(frame, { type: "simlab-showcase-prepare" });
+  }
+  /* Passing over the button is not enough, and a touch may be a scroll. */
+  function prepareOnIntent(button, frame) {
+    var timer;
+    function wait() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        prepare(frame);
+      }, 150);
+    }
+    function cancel() {
+      clearTimeout(timer);
+    }
+    button.addEventListener("pointerenter", function (event) {
+      if (event.pointerType !== "touch") wait();
+    });
+    button.addEventListener("pointerleave", cancel);
+    button.addEventListener("focus", function () {
+      if (button.matches(":focus-visible")) wait();
+    });
+    button.addEventListener("blur", cancel);
+  }
   function activate(frame) {
     if (!frame) return;
     if (frame.dataset.activated !== "true") {
@@ -295,6 +325,7 @@
       renderChapters(data.manifest);
       if (frame === gallery) selection();
       sendVisibility(frame);
+      if (frame.dataset.prepared === "true") prepare(frame);
       revealWhenShowable(frame);
     }
     if (
@@ -339,6 +370,7 @@
     var start = frame.parentElement.querySelector("[data-live-start]");
     if (!start) return;
     start.hidden = false;
+    prepareOnIntent(start, frame);
     start.addEventListener("click", function () {
       activate(frame);
     });
