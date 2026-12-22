@@ -72,6 +72,57 @@
     if (frame.contentWindow)
       frame.contentWindow.postMessage(message, endpoint.origin);
   }
+  /* The 3D patient is a large download, so neither scene starts until the
+   * visitor asks for it. A still covers the frame until the scene can be seen. */
+  function sendVisibility(frame) {
+    if (frame.dataset.ready !== "true") return;
+    send(frame, {
+      type: "simlab-showcase-visibility",
+      visible:
+        frame.dataset.activated === "true" &&
+        frame.dataset.visible !== "false" &&
+        document.visibilityState === "visible",
+    });
+  }
+  function reveal(frame) {
+    var poster = frame.parentElement.querySelector(".live-poster");
+    if (!poster) return;
+    var focused = poster.contains(document.activeElement);
+    poster.remove();
+    frame.removeAttribute("tabindex");
+    if (focused) frame.focus({ preventScroll: true });
+  }
+  /* Older simLAB builds do not say when the patient is on screen, and only the
+   * patient chapters have one to wait for. */
+  function revealWhenShowable(frame) {
+    if (frame.dataset.activated !== "true" || frame.dataset.ready !== "true")
+      return;
+    var needsPatient =
+      frame !== gallery || ["meet", "listen"].includes(current.chapter);
+    if (!needsPatient || frame.dataset.reportsPatient !== "true") reveal(frame);
+  }
+  function source(frame) {
+    var url = new URL(endpoint);
+    url.searchParams.set("embed", "");
+    if (frame.dataset.liveShowcase === "teaser")
+      url.searchParams.set("teaser", "");
+    return url.href;
+  }
+  function activate(frame) {
+    if (!frame) return;
+    if (frame.dataset.activated !== "true") {
+      frame.dataset.activated = "true";
+      var poster = frame.parentElement.querySelector(".live-poster");
+      if (poster) {
+        poster.classList.add("is-loading");
+        poster.querySelector("[data-live-status]").textContent =
+          "Loading James…";
+      }
+      if (!frame.getAttribute("src")) frame.src = source(frame);
+      sendVisibility(frame);
+    }
+    revealWhenShowable(frame);
+  }
   function selection() {
     if (!gallery) return;
     if (gallery.dataset.ready === "true")
@@ -119,6 +170,8 @@
       return;
     current = { chapter: chapter, tool: tool || current.tool, play: !!play };
     selection();
+    // Selection first, so the scene wakes on the chapter the visitor picked.
+    activate(gallery);
   }
   function enter(chapter, tool, play) {
     choose(chapter, tool, play);
@@ -238,18 +291,18 @@
       frame.dataset.ready = "true";
       frame.dataset.simlabBuild =
         typeof data.build === "string" ? data.build : "";
+      frame.dataset.reportsPatient = String(data.reportsPatient === true);
       renderChapters(data.manifest);
-      send(frame, {
-        type: "simlab-showcase-visibility",
-        visible:
-          frame.dataset.visible !== "false" &&
-          document.visibilityState === "visible",
-      });
-      if (frame === gallery) {
-        selection();
-        document.querySelector("[data-walkthrough-loading]")?.remove();
-      }
+      if (frame === gallery) selection();
+      sendVisibility(frame);
+      revealWhenShowable(frame);
     }
+    if (
+      data?.type === "simlab-showcase-patient" &&
+      frame.dataset.activated === "true" &&
+      (data.state === "ready" || data.state === "unavailable")
+    )
+      reveal(frame);
     if (
       data?.type === "simlab-showcase-state" &&
       frame === gallery &&
@@ -280,22 +333,22 @@
     }
   });
   frames.forEach(function (frame) {
-    var url = new URL(endpoint);
-    url.searchParams.set("embed", "");
-    if (frame.dataset.liveShowcase === "teaser")
-      url.searchParams.set("teaser", "");
-    frame.src = url.href;
+    frame.tabIndex = -1;
+    // The tour's shell supplies the chapter and study-tool lists, without 3D.
+    if (frame === gallery) frame.src = source(frame);
+    var start = frame.parentElement.querySelector("[data-live-start]");
+    if (!start) return;
+    start.hidden = false;
+    start.addEventListener("click", function () {
+      activate(frame);
+    });
   });
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           entry.target.dataset.visible = String(entry.isIntersecting);
-          send(entry.target, {
-            type: "simlab-showcase-visibility",
-            visible:
-              entry.isIntersecting && document.visibilityState === "visible",
-          });
+          sendVisibility(entry.target);
         });
       },
       { rootMargin: "120px 0px" },
@@ -305,14 +358,7 @@
     });
   }
   document.addEventListener("visibilitychange", function () {
-    frames.forEach(function (frame) {
-      send(frame, {
-        type: "simlab-showcase-visibility",
-        visible:
-          document.visibilityState === "visible" &&
-          frame.dataset.visible !== "false",
-      });
-    });
+    frames.forEach(sendVisibility);
   });
   document
     .querySelectorAll("[data-start-walkthrough]")
