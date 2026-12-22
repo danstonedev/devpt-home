@@ -43,6 +43,11 @@ const awake = (frame) =>
     ),
   );
 
+const prepared = (frame) =>
+  frame.evaluate(() =>
+    window.received.some((message) => message.type === "simlab-showcase-prepare"),
+  );
+
 const post = (frame, message) =>
   frame.evaluate((data) => parent.postMessage(data, "*"), message);
 
@@ -87,4 +92,37 @@ test("a simLAB build that does not report the patient still opens", async ({
   await page.getByRole("link", { name: "Watch James’s visit" }).click();
   await expect(page.locator(".native-gallery .live-poster")).toHaveCount(0);
   await expect(page.locator(".hero-native .live-poster")).toHaveCount(1);
+});
+
+test("hovering or focusing a start button only prepares its scene", async ({
+  page,
+}) => {
+  await open(page, ready);
+  const hero = page.locator(".hero-native");
+  const gallery = page.locator(".native-gallery");
+  await expect(page.locator("[data-story-chapters] button")).toHaveCount(2);
+
+  // A pointer or a Tab that moves straight on asks for nothing.
+  const start = hero.locator("[data-live-start]");
+  await start.dispatchEvent("pointerenter", { pointerType: "mouse" });
+  await start.dispatchEvent("pointerleave", { pointerType: "mouse" });
+  await start.dispatchEvent("pointerenter", { pointerType: "touch" });
+  await page.waitForTimeout(400);
+  await expect(hero.locator("iframe")).not.toHaveAttribute("src", /./);
+
+  await start.dispatchEvent("pointerenter", { pointerType: "mouse" });
+  await expect(hero.locator("iframe")).toHaveAttribute("src", /teaser/);
+  await expect.poll(async () => {
+    const frame = scene(page, true);
+    return frame ? prepared(frame) : false;
+  }).toBe(true);
+  expect(await awake(scene(page, true))).toBe(false);
+  await expect(hero.locator(".live-poster")).toHaveCount(1);
+  await expect(hero.locator("[data-live-status]")).not.toHaveText("Loading James…");
+
+  expect(await prepared(scene(page, false))).toBe(false);
+  await page.keyboard.press("Tab");
+  await gallery.locator("[data-live-start]").focus();
+  await expect.poll(() => prepared(scene(page, false))).toBe(true);
+  expect(await awake(scene(page, false))).toBe(false);
 });
