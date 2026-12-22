@@ -114,7 +114,6 @@ test('one catalog snapshot generates the real menus, counts, complete route mani
 test('workflow serializes pushes and notifications, pins snapshot bytes and requeues superseded uploads', () => {
   const workflow = readFileSync(new URL('../.github/workflows/azure-static-web-apps-black-tree-0e898330f.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /group: devpt-publication\n  cancel-in-progress: false/);
   assert.match(workflow, /ref: main/);
   assert.match(workflow, /--output .cache\/teaching-catalog.json/);
   assert.ok(workflow.indexOf('library-refresh.mjs check-current') < workflow.indexOf('uses: Azure/static-web-apps-deploy@v1'));
@@ -123,4 +122,16 @@ test('workflow serializes pushes and notifications, pins snapshot bytes and requ
   assert.match(workflow, /if: failure\(\)\n        run: node scripts\/library-refresh.mjs queue retry/);
   assert.match(workflow, /scripts\/wait-for-showcases.mjs --timeout-seconds 1800/);
   assert.doesNotMatch(workflow, /pull_request_target/);
+});
+
+// GitHub keeps one waiting run per concurrency group and cancels it when a newer one arrives, whatever that one does.
+test('only runs that deploy join the publication queue, so a preview cleanup cannot cancel a waiting deploy', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/azure-static-web-apps-black-tree-0e898330f.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+  const queue = workflow.match(/^concurrency:\n  group: \$\{\{ (.+) \}\}\n  cancel-in-progress: false$/m);
+  assert.ok(queue, 'the queue must be chosen per run and never cancel an upload in progress');
+  // The expression's ==, &&, || and format() mean the same in JavaScript for these values.
+  const group = (event_name, ref) => new Function('github', 'format', `return ${queue[1]}`)({ event_name, ref, run_id: 7 }, (text, value) => text.replace('{0}', value));
+  for (const event of ['push', 'workflow_dispatch']) assert.equal(group(event, 'refs/heads/main'), 'devpt-publication');
+  for (const ref of ['refs/heads/main', 'refs/pull/9/merge']) assert.equal(group('pull_request', ref), 'devpt-aside-7');
+  assert.equal(group('workflow_dispatch', 'refs/heads/feature'), 'devpt-aside-7');
 });
