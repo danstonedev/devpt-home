@@ -22,8 +22,11 @@ const activities = [
 ];
 const catalog = { schemaVersion: 1, status: 'public-resources', source: 'simlab', regions, topics, activities };
 async function nav(page, href) {
-  const link=page.locator('.topbar a[href="'+routes.href(href)+'"]');
-  if (!(await link.isVisible())) await page.getByRole('button', { name: 'Toggle navigation' }).click();
+  // The top bar carries these links on a wide screen; otherwise the menu button reveals them, in the top bar's
+  // menu on product pages and in the sidebar drawer on library pages.
+  const target='a[href="'+routes.href(href)+'"]';
+  const link=page.locator('.topbar '+target+', .emr-sidebar .sb-primary '+target).filter({ visible: true });
+  if (!(await link.count())) await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await link.click();
 }
 async function routeCatalog(context, value = catalog) {
@@ -70,14 +73,18 @@ test('regions and topics file every resource, and search finds an item by name o
   await expect(page.getByRole('heading', { name: 'Reference library', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Knee, 3 resources' }).click();
   await expect(page).toHaveURL(/\/regions\/knee\/$/);
+  // A region opens on its workspaces; "All items" lists every resource under its topic.
+  await expect(page.locator('[data-ws-id="special"] .ws-title')).toHaveText('Special Tests');
+  await page.getByRole('button', { name: 'All items', exact: true }).click();
   const tests = page.locator('#part-special-tests');
   await expect(tests.getByRole('heading', { name: /Special tests/ })).toBeVisible();
   await expect(tests.locator('.ref-group h3')).toHaveText(['Example findings']);
-  await expect(tests.locator('li a')).toHaveText(['Lachman test', 'McMurray test', 'Positive McMurray (medial)']);
+  await expect(tests.locator('li a .ref-item-copy > span:first-child')).toHaveText(['Lachman test', 'McMurray test', 'Positive McMurray (medial)']);
+  await expect(tests.locator('li a .ref-badge')).toHaveText(['Reference', 'Reference', 'Reference']);
   await page.getByRole('searchbox', { name: 'Filter Knee resources' }).fill('lach');
-  await expect(tests.locator('li:visible a')).toHaveText(['Lachman test']);
+  await expect(tests.locator('li:visible a .ref-item-copy > span:first-child')).toHaveText(['Lachman test']);
   await page.getByRole('searchbox', { name: 'Filter Knee resources' }).fill('acl');
-  await expect(tests.locator('li:visible a')).toHaveText(['Lachman test']);
+  await expect(tests.locator('li:visible a .ref-item-copy > span:first-child')).toHaveText(['Lachman test']);
   await page.getByRole('searchbox', { name: 'Filter Knee resources' }).fill('shoulder');
   await expect(page.getByText('No knee resources match.')).toBeVisible();
   await page.goto('/#/topic/special-tests');
@@ -87,7 +94,7 @@ test('regions and topics file every resource, and search finds an item by name o
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page).toHaveURL(/\/search\/\?q=lachman$/);
   await expect(page.locator('.ref-result')).toHaveCount(1);
-  await expect(page.locator('.ref-result .result-copy > span')).toHaveText('Knee › Special tests');
+  await expect(page.locator('.ref-result .result-copy > span:not(.ref-badges)')).toHaveText('Knee › Special tests');
   await page.locator('.ref-result a').click();
   await pageBack(page, testInfo);
   await expect(page.getByRole('heading', { name: 'Lachman test', level: 1 })).toBeVisible();
@@ -110,15 +117,19 @@ const sectioned = { ...catalog, sections, topics: shelvedTopics, activities: [..
   shelved('native-walk-f', 'Walk F source take', 'whole-body', 'source-previews'), shelved('native-idle-m', 'Idle M source take', 'whole-body', 'source-previews'),
 ] };
 
-test('sections shelve the topics in course order on every page, and an unshelved topic stays linked off the shelves', async ({ page }) => {
+test('sections shelve the topics in course order on every page, and an unshelved topic stays linked off the shelves', async ({ page }, testInfo) => {
   await routeCatalog(page, sectioned);
   await page.goto('/');
-  // Home: one row per section that has topics, in the source's order, then the topic filed under no section.
-  const byTopic = page.getByRole('region', { name: 'By topic' });
-  await expect(byTopic.getByRole('heading', { level: 3 })).toHaveText([/^Structure & function/, /^Examination/, /^Intervention/]);
-  await expect(byTopic.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /^Examination/ }) }).getByRole('link')).toHaveText(['Examination', /^Special tests/, /^Gait & balance/]);
-  await expect(byTopic.getByText('Also in the library').locator('..').getByRole('link')).toHaveText([/^Native motion previews/]);
-  await byTopic.getByRole('link', { name: 'Special tests, 3 resources' }).click();
+  // Home's sidebar: one shelf per section that has topics, in the source's order, then the topic filed under no section.
+  if (testInfo.project.name === 'phone') await page.getByRole('button', { name: 'Toggle navigation' }).click();
+  const shelves = page.locator('.emr-sidebar details.sb-shelf');
+  await expect(shelves.locator('summary')).toHaveText(['Structure & function', 'Examination', 'Intervention', 'Also in the library']);
+  const examination = shelves.filter({ hasText: 'Examination' });
+  await examination.locator('summary').click();
+  await expect(examination.getByRole('link')).toHaveText([/^Special tests/, /^Gait & balance/]);
+  await shelves.filter({ hasText: 'Also in the library' }).locator('summary').click();
+  await expect(shelves.filter({ hasText: 'Also in the library' }).getByRole('link')).toHaveText([/^Native motion previews/]);
+  await examination.getByRole('link', { name: /^Special tests/ }).click();
   await expect(page).toHaveURL(/\/topics\/special-tests\/$/);
   // A topic names its section on the way back up, and the section has its own page.
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText(/Topics\s*Examination\s*Special tests/);
@@ -136,13 +147,15 @@ test('sections shelve the topics in course order on every page, and an unshelved
   // A region reads as a chapter: sections, then topics, then a topic's own headings, each one level down.
   await page.goto('/#/region/knee');
   const main = page.locator('main');
+  await page.getByRole('button', { name: 'All items', exact: true }).click();
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Structure & function', 'Examination', 'Intervention']);
   await expect(main.getByRole('heading', { level: 3 })).toHaveText([/^Anatomy/, /^Special tests/, /^Manual therapy/]);
   await expect(main.getByRole('heading', { level: 4 })).toHaveText(['Example findings']);
   await page.getByRole('searchbox', { name: 'Filter Knee resources' }).fill('glide');
   await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Intervention']);
-  await expect(main.locator('li:visible a')).toHaveText(['Tibial posterior glide', 'Tibial anterior glide']);
+  await expect(main.locator('li:visible a .ref-item-copy > span:first-child')).toHaveText(['Tibial posterior glide', 'Tibial anterior glide']);
   await page.goto('/#/region/whole-body');
+  await page.getByRole('button', { name: 'All items', exact: true }).click();
   await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['Examination', 'Also in the library']);
   // Search offers the topics under the same sections.
   await page.goto('/#/library');
@@ -266,7 +279,7 @@ test.describe('opening a resource page', () => {
 test('the skip link moves with the page instead of staying over the content', async ({ page }) => {
   await routeCatalog(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'By region' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Body regions' })).toBeVisible();
   const skip = page.getByRole('link', { name: 'Skip to content', exact: true });
   await skip.focus();
   await expect(skip).toBeInViewport();
@@ -276,67 +289,42 @@ test('the skip link moves with the page instead of staying over the content', as
   await expect(skip).not.toBeInViewport();
 });
 
-test('the home hero renders before the catalog and region turntables load only on hover', async ({ page }, testInfo) => {
+test('the home header renders before the catalog and region turntables load only on hover', async ({ page }, testInfo) => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   const videos = [];
   page.on('request', request => /\/assets\/library\/region-.*\.(webm|mp4)$/.test(request.url()) && videos.push(request.url()));
   await page.route(catalogUrl, async route => { await gate; await route.fulfill({ json: catalog }); });
   await page.goto('/');
-  await expect(page.locator('.devpt-hero h1')).toHaveText('Reference library');
-  await expect(page.locator('.hero-tile .tile-label')).toHaveText(['Anatomy', 'Movement', 'Vestibular', 'Imaging']);
-  await expect(page.locator('.hero-tile').first()).toHaveAttribute('href', '/topics/anatomy/');
+  await expect(page.locator('.emr-page-head h1')).toHaveText('Reference library');
   // The generated public export is readable before its live catalog arrives.
-  await expect(page.locator('.region-card')).toHaveCount(3);
+  await expect(page.locator('.atlas-card')).toHaveCount(3);
   await expect(page.locator('#app')).toHaveAttribute('aria-busy','true');
   release();
-  await expect(page.locator('.region-card')).toHaveCount(3);
-  await expect(page.locator('.region-card').first().locator('img')).toHaveAttribute('src', '/assets/library/region-hip.webp');
-  await expect(page.locator('.topic-card .ref-card-glyph')).toHaveCount(3);
+  await expect(page.locator('#app')).not.toHaveAttribute('aria-busy','true');
+  await expect(page.locator('.atlas-card')).toHaveCount(3);
+  const card = page.locator('.atlas-card').first();
+  await expect(card.locator('img')).toHaveAttribute('src', '/assets/library/region-hip.webp');
   expect(videos).toEqual([]);
   if (testInfo.project.name === 'phone') return;
-  await page.locator('.region-card').first().hover();
-  await expect(page.locator('.region-card').first().locator('video')).toHaveAttribute('src', /\/assets\/library\/region-hip\.(webm|mp4)$/);
+  await card.hover();
+  await expect(card.locator('video')).toHaveAttribute('src', /\/assets\/library\/region-hip\.(webm|mp4)$/);
+  // The clip covers the poster inside the card's frame, rather than stacking below it.
+  const frame = await card.locator('.atlas-thumb').boundingBox(), clip = await card.locator('video').boundingBox();
+  expect(Math.abs(clip.y + clip.height / 2 - (frame.y + frame.height / 2))).toBeLessThan(2);
   expect(videos).toHaveLength(1);
 });
 
-for (const reducedMotion of ['no-preference', 'reduce']) test(`hero tiles ${reducedMotion === 'reduce' ? 'stay still for reduced motion' : 'play their simLAB clips once the page has loaded'}`, async ({ page }) => {
+// The workspace redesign replaced the dark hero and header bands with an open canvas: no clips load there.
+test('library headers are open canvas and request no hero or header clips', async ({ page }) => {
   const clips = [];
-  page.on('request', request => /\/assets\/library\/hero-.*\.(webm|mp4)$/.test(request.url()) && clips.push(request.url()));
-  await page.emulateMedia({ reducedMotion });
+  page.on('request', request => /\/assets\/library\/(hero|head)-/.test(request.url()) && clips.push(request.url()));
   await routeCatalog(page);
-  await page.goto('/', { waitUntil: 'load' });
-  const first = page.locator('.hero-tile').first();
-  await expect(first.locator('img')).toHaveAttribute('src', '/assets/library/hero-anatomy.webp');
-  if (reducedMotion === 'reduce') {
-    await page.waitForTimeout(500);
-    expect(clips).toEqual([]);
-    expect(await first.locator('video').getAttribute('src')).toBeNull();
-  } else {
-    await expect(first.locator('video')).toHaveAttribute('src', /\/assets\/library\/hero-anatomy\.(webm|mp4)$/);
-    expect(clips.length).toBeGreaterThan(0);
+  for (const [path, heading] of [['/', 'Reference library'], ['/#/topic/special-tests', 'Special tests'], ['/#/region/knee', 'Knee']]) {
+    await page.goto(path, { waitUntil: 'load' });
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
   }
-});
-
-for (const reducedMotion of ['no-preference', 'reduce']) test(`region and topic headers ${reducedMotion === 'reduce' ? 'keep their posters still for reduced motion' : 'play their own clip and open the resource it shows'}`, async ({ page }) => {
-  const clips = [];
-  page.on('request', request => /\/assets\/library\/head-.*\.(webm|mp4)$/.test(request.url()) && clips.push(request.url()));
-  await page.emulateMedia({ reducedMotion });
-  await routeCatalog(page);
-  await page.goto('/#/topic/special-tests', { waitUntil: 'load' });
-  const tile = page.locator('.page-band .section-tile');
-  await expect(tile.locator('img')).toHaveAttribute('src', '/assets/library/head-topic-special-tests.webp');
-  await expect(tile).toHaveAttribute('href', '/resources/exam-special-lachman/');
-  await expect(tile.locator('.tile-label')).toHaveText('Lachman');
-  if (reducedMotion === 'reduce') {
-    await page.waitForTimeout(500);
-    expect(clips).toEqual([]);
-  } else {
-    await expect(tile.locator('video')).toHaveAttribute('src', /\/assets\/library\/head-topic-special-tests\.(webm|mp4)$/);
-    // A header whose resource is not in the catalog still plays, without a link.
-    await page.goto('/#/region/knee');
-    await expect(page.locator('.page-band span.section-tile video')).toHaveAttribute('src', /\/assets\/library\/head-region-knee\.(webm|mp4)$/);
-  }
+  expect(clips).toEqual([]);
 });
 
 test('report an issue names the resource and builds a report with its page details', async ({ page, context }, testInfo) => {
