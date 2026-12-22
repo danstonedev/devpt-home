@@ -47,7 +47,7 @@ export function buildPublicSite({ catalog, catalogBody, output = resolve(root, '
       .replace(/(<meta name="description" content=")[^"]*/, (_match, prefix) => prefix + escape(metadata.description))
       .replace(/(<link rel="canonical" href=")[^"]*/, (_match, prefix) => prefix + metadata.canonical)
       .replace(/(<meta name="robots" content=")[^"]*/, (_match, prefix) => prefix + (metadata.noindex ? 'noindex, follow' : 'index, follow'))
-      .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><p class="wrap">Enable JavaScript to use the interactive players and saved resources.</p></noscript>');
+      .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><style>.ref-page .ws-drawer[hidden]{display:block!important}.ws-toggle,.view-toggle{display:none!important}</style><p class="wrap">Enable JavaScript to use the interactive players and saved resources.</p></noscript>');
     for (const [property, value] of Object.entries({'og:title':metadata.title,'og:description':metadata.description,'og:url':metadata.canonical})) page = page.replace(new RegExp('(<meta property="' + property + '" content=")[^"]*'), (_match, prefix) => prefix + escape(value));
     const { structuredData, ...pageData } = metadata;
     const playerData = player ? '<script type="application/json" id="library-player-data">' + json(player) + '</script>\n' : '';

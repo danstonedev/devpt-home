@@ -27,8 +27,10 @@ on:
 
 # Every push, notification and retry shares one upload queue. A delayed wake-up
 # checks out main and reads the current source, so it cannot roll back a release.
+# Only runs that deploy may join it: GitHub keeps one waiting run per group, so a
+# preview cleanup in the same queue would cancel a deploy waiting its turn.
 concurrency:
-  group: devpt-publication
+  group: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && 'devpt-publication' || format('devpt-aside-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:

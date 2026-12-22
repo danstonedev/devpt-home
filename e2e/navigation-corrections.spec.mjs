@@ -64,11 +64,25 @@ test('failed source retains visible host recovery over mobile iframe and Retry r
  await setup(page,{failed:true});await page.clock.install();await page.goto('/#/activity/anatomy-explorer?view=anatomy-hip');await expect(page.locator('.native-frame')).toHaveCount(1);await page.clock.fastForward(25010);await expect(page.locator('.native-recovery')).toBeVisible();await expect(page.getByRole('button',{name:'Retry',exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Open full view',exact:true})).toHaveAttribute('href',/activity=anatomy-explorer/);await page.locator('.native-frame').evaluate(el=>el.dataset.beforeRetry='yes');await page.getByRole('button',{name:'Retry',exact:true}).click();await expect(page.locator('[data-before-retry]')).toHaveCount(0);if(info.project.name==='phone'){await expect(page.getByRole('button',{name:'Back to page',exact:true})).toBeVisible();await page.getByRole('button',{name:'Back to page',exact:true}).click();await expect(page.locator('.native-player')).not.toHaveClass(/fullscreen/);}
 });
 test('mobile menu dismisses with Escape and outside click',async({page},info)=>{
- test.skip(info.project.name!=='phone','Mobile primary menu');await setup(page);await page.goto('/#/regions');await page.locator('[data-menu]').click();await page.keyboard.press('Escape');await expect(page.locator('[data-menu]')).toHaveAttribute('aria-expanded','false');await expect(page.locator('[data-menu]')).toBeFocused();await page.locator('[data-menu]').click();await page.locator('main').click({position:{x:8,y:350}});await expect(page.locator('[data-menu]')).toHaveAttribute('aria-expanded','false');
+ test.skip(info.project.name!=='phone','Mobile primary menu');await setup(page);await page.goto('/#/regions');await page.locator('[data-menu]').click();await page.keyboard.press('Escape');await expect(page.locator('[data-menu]')).toHaveAttribute('aria-expanded','false');await expect(page.locator('[data-menu]')).toBeFocused();await page.locator('[data-menu]').click();// The drawer covers the left of the screen; a tap beside it lands on the backdrop.
+  await page.mouse.click(370,420);await expect(page.locator('[data-menu]')).toHaveAttribute('aria-expanded','false');
 });
 test('unknown top-level routes show recovery and never pretend to be Home',async({page})=>{
  await setup(page);await page.goto('/#/definitely-not-a-page');await expect(page.getByRole('heading',{name:'Page not found',exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Search the library',exact:true})).toBeVisible();
 });
 test('tablet shell keeps content inside viewport',async({page})=>{
  await setup(page);for(const width of [768,1024]){await page.setViewportSize({width,height:900});for(const route of ['regions','topics','library?q=knee','saved','faculty','contact']){await page.goto('/#/'+route);await page.locator('main h1').waitFor();await settle(page);const data=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1&&el.getBoundingClientRect().width>0).slice(0,12).map(el=>({tag:el.tagName,cls:el.className,right:el.getBoundingClientRect().right}))}));expect(data,JSON.stringify(data)).toMatchObject({scroll:width});}}
+});
+test('the closed drawer is out of the tab order, and opening it moves focus in among the primary pages',async({page},info)=>{
+ test.skip(info.project.name!=='phone','Sidebar drawer');await setup(page);await page.goto('/#/regions');
+ const links=page.locator('.emr-sidebar .sb-primary a');
+ await expect(page.locator('.emr-sidebar')).toBeHidden();
+ await page.locator('[data-menu]').click();await expect(page.getByRole('button',{name:'Close navigation',exact:true})).toBeFocused();
+ await expect(links).toHaveText(['Search','Topics','Regions','Products']);
+ await page.getByRole('button',{name:'Close navigation',exact:true}).click();await expect(page.locator('[data-menu]')).toBeFocused();await expect(page.locator('.emr-sidebar')).toBeHidden();
+});
+test('beside a fixed sidebar on a narrow window the primary pages stay in the top bar',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Window width between the drawer and the full top bar');await setup(page);await page.setViewportSize({width:1000,height:800});await page.goto('/#/regions');
+ await expect(page.getByRole('navigation',{name:'Primary'}).getByRole('link')).toHaveText(['Regions','Topics','Search','Products','Contact']);
+ await expect(page.locator('[data-menu]')).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

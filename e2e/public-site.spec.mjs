@@ -68,6 +68,7 @@ test('production discovery stays on its published static snapshot when Lab advan
     await expect(page.locator('a[href="/resources/future-resource/"]')).toHaveCount(0);
     await page.getByRole('link',{name:'Knee, 3 resources',exact:true}).click();
     await expect(page).toHaveURL('https://devpt.app/regions/knee/');
+    await page.locator('[data-ws-toggle="special"]').click();
     await expect(page.getByRole('link',{name:'Lachman test',exact:true})).toBeVisible();
   }finally{await context.close();}
 });
@@ -275,6 +276,7 @@ test('public analytics measures homepage, resource use and product interest with
     await page.waitForFunction(() => window.DEVPT_CATALOG_STATE === 'ready');
     expect((await events()).filter(event=>event[1]==='page_view')).toHaveLength(1);
     await page.getByRole('link',{name:'Knee, 3 resources'}).click();
+    await page.locator('[data-ws-toggle="special"]').click();
     await page.getByRole('link',{name:'Lachman test',exact:true}).click();
     await expect(page.locator('.native-player')).toHaveAttribute('data-ready','true');
     if(testInfo.project.name==='phone'){

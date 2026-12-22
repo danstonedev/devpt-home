@@ -549,6 +549,8 @@ for (const product of products) {
       await routeFixture(page, product);
       await page.goto("/#/products");
       const trigger = triggerFor(page, product, product.sections[0]);
+      // The control appears once the registry loads; jumping the clock before then expires that request instead.
+      await expect(trigger).toBeVisible();
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10000));
       await trigger.click();
       await page.clock.fastForward(14999);
@@ -835,6 +837,8 @@ test("a connected simLAB scene keeps preparing past the deadline and reveals the
     const context = document.querySelector("canvas").getContext("2d");
     context.fillStyle = "rgb(12, 34, 56)";
     context.fillRect(0, 0, 16, 16);
+    // Playwright's fake clock reports timeOrigin as -1 in a new frame until another clock API has been used.
+    performance.now();
     return performance.timeOrigin;
   });
   await post(page, frame, readyMessage(product));
