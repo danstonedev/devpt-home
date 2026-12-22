@@ -738,6 +738,49 @@ body.workspace-expanded {
 .simlab-page .research {
   background: var(--color-editor-bg);
 }
+/* These bands are light on this page; the shared styles assume a dark one. */
+.simlab-page .student-band {
+  color: var(--ink);
+}
+.simlab-page .student-band .eyebrow,
+.simlab-page .learning-arc .mono {
+  color: var(--green-d);
+}
+.simlab-page .student-band .split-head > p,
+.simlab-page .learning-arc p {
+  color: var(--steel);
+}
+.simlab-page .learning-arc li {
+  border-top-color: var(--color-neutral-300);
+}
+.simlab-page .faculty-visual .image-note {
+  color: #bdd0c3;
+}
+.simlab-page .hero-grid {
+  align-items: start;
+}
+.simlab-page .hero-aside {
+  padding-top: 0;
+}
+.simlab-page .product-mark {
+  width: 160px;
+  padding: 10px 12px;
+  margin: 0 0 24px;
+}
+/* Eight study tools: two full rows rather than two and a gap. */
+.simlab-page .native-lab-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 1050px) {
+  .simlab-page .native-lab-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  .simlab-page .native-lab-cards {
+    grid-template-columns: 1fr;
+  }
+}
 .simlab-page .native-lab-card {
   border: 1px solid var(--color-neutral-300);
   background: white;

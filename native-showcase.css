@@ -23,6 +23,70 @@
   border: 0;
   background: #e7ece8;
 }
+.live-stage {
+  position: relative;
+}
+.live-poster {
+  position: absolute;
+  inset: 0;
+  background: #e7ece8;
+}
+.live-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.live-poster-action {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.live-poster button {
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: #007a36;
+  color: #fff;
+  font: 700 0.95rem "Hanken Grotesk", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -10px #000;
+}
+.live-poster button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.live-poster p {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #101815dd;
+  color: #fff;
+  font-size: 0.72rem;
+}
+/* The tour still is a picture of a whole workspace: dim it so it does not read
+ * as live, and keep its button on screen on a short laptop. */
+.native-gallery .live-poster img {
+  filter: brightness(0.55);
+}
+.native-gallery .live-poster-action {
+  top: 40%;
+  bottom: auto;
+}
+.live-poster.is-loading button {
+  display: none;
+}
+.live-poster.is-loading p {
+  padding: 10px 18px;
+  font-size: 0.9rem;
+}
 .hero-native figcaption {
   padding: 12px 18px;
   color: #bdd0c3;
@@ -274,6 +338,11 @@
   }
   .native-lab-card {
     padding: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .native-gallery .live-poster img {
+    object-position: 15% 50%;
   }
 }
 @media (max-width: 440px) {
