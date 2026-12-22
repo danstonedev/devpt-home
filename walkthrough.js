@@ -72,7 +72,7 @@
     if (frame.contentWindow)
       frame.contentWindow.postMessage(message, endpoint.origin);
   }
-  /* The 3D patient is a large download, so neither scene starts until the
+  /* The 3D patient is a large download, so the scene does not start until the
    * visitor asks for it. A still covers the frame until the scene can be seen. */
   function sendVisibility(frame) {
     if (frame.dataset.ready !== "true") return;
@@ -97,15 +97,12 @@
   function revealWhenShowable(frame) {
     if (frame.dataset.activated !== "true" || frame.dataset.ready !== "true")
       return;
-    var needsPatient =
-      frame !== gallery || ["meet", "listen"].includes(current.chapter);
+    var needsPatient = ["meet", "listen"].includes(current.chapter);
     if (!needsPatient || frame.dataset.reportsPatient !== "true") reveal(frame);
   }
-  function source(frame) {
+  function source() {
     var url = new URL(endpoint);
     url.searchParams.set("embed", "");
-    if (frame.dataset.liveShowcase === "teaser")
-      url.searchParams.set("teaser", "");
     return url.href;
   }
   /* Hovering or focusing a start button gives James's download a head start, as
@@ -113,7 +110,7 @@
   function prepare(frame) {
     if (frame.dataset.activated === "true") return;
     frame.dataset.prepared = "true";
-    if (!frame.getAttribute("src")) frame.src = source(frame);
+    if (!frame.getAttribute("src")) frame.src = source();
     if (frame.dataset.ready === "true")
       send(frame, { type: "simlab-showcase-prepare" });
   }
@@ -148,7 +145,7 @@
         poster.querySelector("[data-live-status]").textContent =
           "Loading James…";
       }
-      if (!frame.getAttribute("src")) frame.src = source(frame);
+      if (!frame.getAttribute("src")) frame.src = source();
       sendVisibility(frame);
     }
     revealWhenShowable(frame);
@@ -205,7 +202,10 @@
   }
   function enter(chapter, tool, play) {
     choose(chapter, tool, play);
-    (rail || document.querySelector(".native-gallery")).scrollIntoView({
+    // Beside the scene on a wide page, the chapters sit above it on a narrow one.
+    var wide = matchMedia("(min-width: 1001px)").matches;
+    var target = (!wide && rail) || document.querySelector(".native-gallery");
+    target.scrollIntoView({
       block: "start",
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
@@ -245,17 +245,15 @@
       button.dataset.chapter = chapter.id;
       var label = document.createElement("span");
       label.textContent = chapter.label;
-      var number = document.createElement("small");
-      number.textContent = String(index + 1).padStart(2, "0");
-      button.append(icon(chapter.icon), label, number);
+      button.append(icon(chapter.icon), label);
       button.addEventListener("click", function () {
         enter(chapter.id, null, false);
       });
       button.addEventListener("keydown", function (event) {
         var next =
-          event.key === "ArrowRight"
+          ["ArrowRight", "ArrowDown"].includes(event.key)
             ? (index + 1) % chapters.length
-            : event.key === "ArrowLeft"
+            : ["ArrowLeft", "ArrowUp"].includes(event.key)
               ? (index + chapters.length - 1) % chapters.length
               : event.key === "Home"
                 ? 0
@@ -275,24 +273,18 @@
     var cards = document.querySelector("[data-live-study-tools]");
     if (cards) {
       var list = document.createDocumentFragment();
-      tools.forEach(function (tool, index) {
+      tools.forEach(function (tool) {
         var link = document.createElement("a");
         link.className = "native-lab-card";
         var url = new URL(endpoint);
         url.searchParams.set("chapter", "study");
         url.searchParams.set("tool", tool.id);
         link.href = url.href;
-        var label = document.createElement("span");
-        label.className = "mono";
-        label.textContent =
-          String(index + 1).padStart(2, "0") + " / STUDY TOOL";
         var title = document.createElement("h3");
         title.textContent = tool.label;
         var cue = document.createElement("p");
         cue.textContent = typeof tool.cue === "string" ? tool.cue : "";
-        var action = document.createElement("span");
-        action.textContent = "Explore ↗";
-        link.append(label, title, cue, action);
+        link.append(title, cue);
         link.addEventListener("click", function (event) {
           if (
             event.ctrlKey ||
@@ -366,7 +358,7 @@
   frames.forEach(function (frame) {
     frame.tabIndex = -1;
     // The tour's shell supplies the chapter and study-tool lists, without 3D.
-    if (frame === gallery) frame.src = source(frame);
+    if (frame === gallery) frame.src = source();
     var start = frame.parentElement.querySelector("[data-live-start]");
     if (!start) return;
     start.hidden = false;
